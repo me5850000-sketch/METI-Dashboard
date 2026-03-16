@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>METI Dashboard</title>
+<style>
+/* ══════════════════════════════════════════════════════
+   CSS VARIABLES
+   ══════════════════════════════════════════════════════ */
+:root{
+  --blue:#1c4587;--blue-mid:#2d5fa8;--blue-lt:#c9daf8;--blue-bg:#e8f0fe;
+  --green:#1e8e3e;--green-lt:#d4edda;--red:#c5221f;--red-lt:#fce8e6;
+  --orange:#e37400;--orange-lt:#fff3cd;--teal:#007b83;--purple:#7b1fa2;
+  --bg:#f0f4ff;--white:#fff;--gray:#5f6368;--gray-lt:#f1f3f4;
+  --border:#e0e0e0;--dark:#202124;--shadow:0 2px 12px rgba(28,69,135,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+body{background:var(--bg);min-height:100vh;font-size:14px;color:var(--dark)}
+
+/* ── LOGIN ── */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0d2b6b 0%,#1c4587 50%,#2d5fa8 100%);position:relative;overflow:hidden}
+.login-screen::before{content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.login-box{background:white;border-radius:20px;padding:44px 40px;width:380px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;z-index:1}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo .logo-badge{display:inline-flex;align-items:center;justify-content:center;
+  width:70px;height:70px;background:var(--blue-bg);border-radius:50%;margin-bottom:14px}
+.login-logo h1{font-size:26px;font-weight:800;color:var(--blue);letter-spacing:-.5px}
+.login-logo p{color:var(--gray);font-size:13px;margin-top:4px}
+.inp-wrap{margin-bottom:16px}
+.inp-wrap label{display:block;font-size:11px;font-weight:700;color:var(--gray);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.inp-wrap input,.inp-wrap select{width:100%;padding:11px 14px;border:1.5px solid var(--border);
+  border-radius:9px;font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s;
+  background:#fafafa;color:var(--dark)}
+.inp-wrap input:focus,.inp-wrap select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt);background:#fff}
+.pwd-wrap{position:relative;display:block}
+.pwd-wrap input{width:100%;padding:11px 44px 11px 14px;border:1.5px solid var(--border);border-radius:9px;
+  font-size:14px;outline:none;background:#fafafa;color:var(--dark);box-sizing:border-box;transition:border-color .18s,box-shadow .18s}
+.pwd-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt);background:#fff}
+.eye-btn{position:absolute;right:0;top:0;bottom:0;width:42px;background:transparent;border:none;
+  border-radius:0 9px 9px 0;cursor:pointer;color:var(--gray);display:flex;align-items:center;justify-content:center;transition:color .15s;padding:0}
+.eye-btn:hover{color:var(--blue)}
+.login-btn{width:100%;padding:13px;background:var(--blue);color:white;border:none;border-radius:9px;
+  font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:background .18s,transform .1s}
+.login-btn:hover{background:#174ea6}
+.login-btn:active{transform:scale(.98)}
+.login-btn:disabled{background:#9aa0a6;cursor:not-allowed;transform:none}
+.login-err{background:var(--red-lt);color:var(--red);padding:10px 14px;border-radius:8px;font-size:13px;margin-top:14px;display:none}
+
+/* ── LAYOUT ── */
+.dash{display:flex;min-height:100vh}
+.sidebar{width:230px;min-height:100vh;background:var(--blue);display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:200}
+.sb-logo{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo .logo-row{display:flex;align-items:center;gap:11px}
+.sb-logo .logo-icon{width:38px;height:38px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.sb-logo h2{color:white;font-size:18px;font-weight:800}
+.sb-logo span{color:rgba(255,255,255,.55);font-size:11px;display:block;margin-top:3px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+  color:rgba(255,255,255,.35);padding:14px 18px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 18px;color:rgba(255,255,255,.7);
+  cursor:pointer;font-size:14px;font-weight:500;border-left:3px solid transparent;transition:all .15s;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.08);color:white}
+.nav-item.active{background:rgba(255,255,255,.14);color:white;border-left-color:white;font-weight:700}
+.sb-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-user{margin-bottom:10px}
+.sb-user .su-name{color:white;font-weight:800;font-size:15px;margin-bottom:4px}
+.sb-user .su-email{color:rgba(255,255,255,.5);font-size:11px;margin-bottom:4px}
+.sb-user .su-shift{color:rgba(255,255,255,.7);font-size:11px;margin-bottom:8px;font-style:italic}
+
+/* ══════════════════════════════════════════════════════
+   ROLE BADGES — BIGGER & CLEARER
+   ══════════════════════════════════════════════════════ */
+.role-badge{display:inline-block;padding:6px 16px;border-radius:12px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.rb-admin{background:#fbbc04;color:#000}
+.rb-sm   {background:#e53935;color:#fff}
+.rb-svv  {background:#8e24aa;color:#fff}
+.rb-sv   {background:#34a853;color:#fff}
+.rb-qtc  {background:#4fc3f7;color:#1a237e}
+
+/* Role badge in sidebar — extra prominent */
+.sb-role-wrap{margin-bottom:10px}
+.sb-role-wrap .role-badge{
+  font-size:15px;
+  font-weight:900;
+  padding:8px 20px;
+  border-radius:14px;
+  letter-spacing:1px;
+  display:inline-block;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+
+.logout-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;
+  color:rgba(255,255,255,.75);font-size:13px;cursor:pointer;width:100%;transition:all .15s}
+.logout-btn:hover{background:rgba(255,255,255,.16);color:white}
+
+/* ── MAIN ── */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── TOPBAR with global date filter ── */
+.topbar{background:white;padding:10px 28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.tb-title-block .tb-title{font-size:18px;font-weight:800;color:var(--blue);white-space:nowrap}
+.tb-title-block .tb-sub{font-size:11px;color:var(--gray);margin-top:1px}
+
+/* Global date filter bar in topbar */
+.global-date-bar{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
+.gdb-label{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;white-space:nowrap}
+.gdb-sep{font-size:11px;color:var(--gray);font-weight:700;padding:0 2px}
+
+.tb-right{display:flex;align-items:center;gap:12px;margin-left:auto;white-space:nowrap}
+
+.content{padding:24px 28px;flex:1}
+
+/* ── SHIFT BANNER ── */
+.shift-banner{background:var(--blue-bg);border:1.5px solid var(--blue-lt);border-radius:10px;
+  padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--blue)}
+
+/* ── FILTER BAR (no date inputs — those are global now) ── */
+.filter-bar{background:white;border:1px solid var(--border);border-radius:12px;
+  padding:12px 18px;display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.filter-bar label{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase}
+.fbtn{padding:8px 18px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.fbtn-primary{background:var(--blue);color:white}.fbtn-primary:hover{background:#174ea6}
+.fbtn-ghost{background:var(--gray-lt);color:var(--gray)}.fbtn-ghost:hover{background:#e0e0e0}
+.fb-time{padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;
+  outline:none;color:var(--dark);background:#fff;cursor:pointer;min-width:110px}
+.fb-time:focus{border-color:var(--blue)}
+.mod-btn{padding:7px 14px;border-radius:7px;border:2px solid var(--border);
+  background:white;color:var(--gray);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.mod-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ── CARDS ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.card{background:white;border-radius:14px;padding:20px 18px;border:1px solid var(--border);
+  position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;cursor:pointer}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(28,69,135,.14)}
+.card.card-active{box-shadow:0 0 0 3px var(--blue),0 6px 20px rgba(28,69,135,.18)!important;transform:translateY(-3px)!important}
+.card-stripe{position:absolute;top:0;left:0;right:0;height:4px;border-radius:14px 14px 0 0}
+.cs-blue{background:var(--blue)}.cs-green{background:var(--green)}.cs-orange{background:var(--orange)}
+.cs-teal{background:var(--teal)}.cs-purple{background:var(--purple)}.cs-red{background:var(--red)}
+.card-icon{position:absolute;right:14px;top:12px;font-size:26px;opacity:.12}
+.card-lbl{font-size:11px;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.card-val{font-size:30px;font-weight:800;color:var(--dark);margin:6px 0 3px;line-height:1}
+.card-sub{font-size:11px;color:var(--gray)}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--blue);margin-bottom:12px}
+.sec-hdr::after{content:'';flex:1;height:1.5px;background:var(--blue-lt);border-radius:2px}
+
+/* ── TABLES ── */
+.tbl-card{background:white;border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--blue)}
+th{color:white;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:11px 14px;text-align:center;white-space:nowrap}
+th.left{text-align:left}
+td{padding:9px 14px;font-size:13px;text-align:center;border-bottom:1px solid #f5f5f5;color:var(--dark)}
+td.left{text-align:left}
+td.bold{font-weight:700}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#f8f9ff}
+tbody tr:hover td{background:var(--blue-bg)}
+tr.total-row td{background:var(--blue);color:white;font-weight:700}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:var(--blue-bg)!important}
+tr.row-active td{background:#dce8fb!important;font-weight:700!important;color:var(--blue)!important}
+tbody tr.data-row{cursor:pointer}
+tbody tr.data-row:hover td{background:var(--blue-bg)!important}
+tbody tr.data-row.has-link:hover td{background:#e8f5e9!important}
+tbody tr.data-row.has-link td:last-child{color:var(--green)!important}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.b-admin{background:var(--orange-lt);color:#7f4f00}
+.b-sm   {background:#ffebee;color:#b71c1c}
+.b-svv  {background:#f3e5f5;color:#4a148c}
+.b-sv   {background:var(--green-lt);color:#155724}
+.b-qtc  {background:var(--blue-bg);color:#004085}
+.b-active{background:var(--green-lt);color:#155724}
+.b-inactive{background:var(--red-lt);color:var(--red)}
+.b-fp{background:#e8f5e9;color:#2e7d32}
+.b-qa{background:#e3f2fd;color:#0d47a1}
+.b-morning{background:#fff3e0;color:#e65100}
+.b-night{background:#e8eaf6;color:#283593}
+.b-overnight{background:#e8f5e9;color:#1b5e20}
+.b-overshift{background:#f3e5f5;color:#4a148c}
+
+/* ── DRILL SECTION ── */
+.card-drill{background:white;border:1.5px solid var(--blue-lt);border-radius:12px;
+  margin-bottom:20px;overflow:hidden;box-shadow:var(--shadow);animation:fadeUp .2s ease}
+.card-drill-hdr{background:var(--blue);color:white;padding:10px 16px;font-size:13px;
+  font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.drill-close{background:rgba(255,255,255,.2);border:none;color:white;border-radius:50%;
+  width:24px;height:24px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.drill-shifts{display:flex;gap:10px;padding:12px 16px;flex-wrap:wrap;background:#f8f9ff}
+.drill-shift-btn{padding:8px 18px;border-radius:20px;border:1.5px solid var(--border);
+  background:white;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--dark)}
+.drill-shift-btn:hover{border-color:var(--blue);color:var(--blue)}
+.drill-shift-btn.active{background:var(--blue);color:white;border-color:var(--blue)}
+.drill-units{padding:12px 16px}
+.drill-unit-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;
+  margin-bottom:6px;background:var(--blue-bg);justify-content:space-between}
+.drill-unit-name{font-weight:700;font-size:13px;color:var(--blue);min-width:120px}
+.drill-unit-stats{display:flex;gap:8px;flex-wrap:wrap}
+.drill-stat{font-size:12px;padding:3px 10px;border-radius:8px;font-weight:700}
+.ds-lfp{background:#d4edda;color:#155724}.ds-lqa{background:#fff3cd;color:#856404}
+.ds-lifp{background:#d1ecf1;color:#0c5460}.ds-liqa{background:#e2d9f3;color:#432874}
+.ds-tot{background:var(--blue);color:white}
+
+/* ── LAB SORT PILLS ── */
+.lab-sort-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lab-sort-pill{
+  padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);
+  background:white;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .18s;color:var(--gray);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.lab-sort-pill:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.lab-sort-pill.active-total  {background:var(--blue);color:white;border-color:var(--blue)}
+.lab-sort-pill.active-lfp    {background:var(--green);color:white;border-color:var(--green)}
+.lab-sort-pill.active-lqa    {background:var(--orange);color:white;border-color:var(--orange)}
+.lab-sort-pill.active-lifp   {background:var(--teal);color:white;border-color:var(--teal)}
+.lab-sort-pill.active-liqa   {background:var(--purple);color:white;border-color:var(--purple)}
+
+/* ── GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+
+/* ── FILTER PILLS ── */
+.filter-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;
+  background:var(--blue);color:white;font-size:12px;font-weight:700}
+.pill-x{cursor:pointer;font-size:14px;opacity:.7;background:none;border:none;color:white;padding:0}
+.pill-x:hover{opacity:1}
+
+/* ── USERS ── */
+.sec-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.add-btn{padding:9px 20px;background:var(--blue);color:white;border:none;border-radius:8px;
+  font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:6px}
+.add-btn:hover{background:#174ea6}
+.icon-btn{padding:5px 9px;border:none;border-radius:6px;font-size:13px;cursor:pointer;transition:background .15s;margin:0 2px}
+.ib-edit{background:var(--blue-bg);color:var(--blue)}.ib-edit:hover{background:var(--blue-lt)}
+.ib-del{background:var(--red-lt);color:var(--red)}.ib-del:hover{background:#f5c6cb}
+
+/* ── MODALS ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal{background:white;border-radius:16px;padding:30px;width:460px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fadeUp .2s ease}
+.modal-wide{width:620px}
+@keyframes fadeUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-hdr h3{font-size:18px;font-weight:700;color:var(--blue)}
+.modal-close{width:30px;height:30px;border:none;background:var(--gray-lt);border-radius:50%;
+  cursor:pointer;font-size:18px;color:var(--gray);display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#e0e0e0}
+.modal-footer{display:flex;gap:10px;margin-top:22px}
+.modal-footer button{flex:1;padding:11px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:background .15s}
+.btn-cancel{background:var(--gray-lt);color:var(--gray)}.btn-cancel:hover{background:#e0e0e0}
+.btn-save{background:var(--blue);color:white}.btn-save:hover{background:#174ea6}
+.sel-inp{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;
+  font-size:14px;outline:none;background:#fafafa;transition:border-color .15s;color:var(--dark)}
+.sel-inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt);background:#fff}
+.modal-err{background:var(--red-lt);color:var(--red);padding:9px 13px;border-radius:8px;font-size:13px;margin-top:12px;display:none}
+
+/* ── DETAIL MODAL ── */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.detail-item{background:var(--blue-bg);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
+.detail-item.full{grid-column:1/-1}
+.detail-lbl{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.detail-val{font-size:14px;font-weight:700;color:var(--dark);word-break:break-all}
+.detail-val a{color:var(--blue);text-decoration:none}
+.detail-val a:hover{text-decoration:underline}
+.ubkey-chip{font-family:monospace;font-size:13px;background:#fff;padding:4px 10px;border-radius:6px;
+  border:1px solid var(--blue-lt);display:inline-block;letter-spacing:.5px}
+
+/* ── MISC ── */
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--gray);font-size:14px;gap:12px}
+.spin{width:22px;height:22px;border:3px solid var(--blue-lt);border-top-color:var(--blue);border-radius:50%;animation:spin .75s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+.empty{text-align:center;padding:50px;color:var(--gray);font-size:14px}
+.pagination{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-top:1px solid var(--border);background:white}
+.pg-btn{padding:7px 16px;border:1.5px solid var(--border);border-radius:7px;background:white;color:var(--dark);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.pg-btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-info{font-size:13px;color:var(--gray)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:13px 20px;border-radius:10px;
+  font-size:14px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.25);
+  transform:translateY(80px);opacity:0;transition:transform .3s ease,opacity .3s ease;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#1e8e3e;color:white}.toast.err{background:var(--red);color:white}
+.labeler-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.labeler-row:last-child{border-bottom:none}
+.labeler-rank{width:26px;height:26px;border-radius:50%;background:var(--blue);color:white;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.labeler-rank.gold{background:#f9ab00}.labeler-rank.silver{background:#9aa0a6}.labeler-rank.bronze{background:#c06a00}
+.labeler-name{flex:1;font-weight:700;font-size:13px}
+.labeler-total{font-size:20px;font-weight:800;color:var(--blue);min-width:50px;text-align:right}
+.labeler-bar-wrap{flex:1;height:6px;background:var(--blue-lt);border-radius:3px;overflow:hidden}
+.labeler-bar{height:100%;background:var(--blue);border-radius:3px;transition:width .4s}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{display:none}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding-bottom:70px}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:300;
+    background:var(--blue);border-top:1px solid rgba(255,255,255,.15);height:62px}
+  .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;color:rgba(255,255,255,.6);cursor:pointer;font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.4px;transition:all .15s;border:none;background:none;padding:0}
+  .bn-item.active{color:white}
+  .bn-item .bn-icon{font-size:20px;line-height:1}
+  .topbar{padding:8px 10px;gap:6px}
+  .tb-title-block .tb-title{font-size:14px}
+  .tb-title-block .tb-sub{display:none}
+  .global-date-bar{gap:5px}
+  .content{padding:14px}
+  .filter-bar{gap:8px;padding:10px 12px}
+  .fb-time{min-width:90px;font-size:12px;padding:6px 8px}
+  .fbtn{padding:7px 12px;font-size:12px}
+  .mod-btn{padding:5px 10px;font-size:11px}
+  .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card{padding:14px 12px}.card-val{font-size:24px}
+  .grid2{grid-template-columns:1fr;gap:12px}
+  .tbl-card{overflow-x:auto}
+  table{min-width:520px}
+  .login-box{width:92%;padding:32px 24px}
+  .modal{width:94%;padding:22px 18px}.modal-wide{width:94%}
+  .detail-grid{grid-template-columns:1fr}
+  .toast{bottom:74px;right:12px;left:12px;text-align:center}
+  .lab-sort-pills{gap:4px}
+  .lab-sort-pill{padding:5px 10px;font-size:11px}
+}
+@media(max-width:900px){
+  .grid2{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+
+/* ── CUSTOM DATE PICKER ── */
+.dp-wrap{position:relative;display:inline-flex;align-items:center;min-width:120px}
+.dp-input{
+  width:100%;padding:7px 32px 7px 10px;border:1.5px solid var(--border);
+  border-radius:7px;font-size:13px;outline:none;background:#fff;color:var(--dark);
+  cursor:pointer;transition:border-color .15s,box-shadow .15s;white-space:nowrap;
+}
+.dp-input:focus,.dp-input.open{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt)}
+.dp-icon{position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  font-size:14px;pointer-events:none;color:var(--gray);line-height:1}
+.dp-popup{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:9000;
+  background:white;border:1.5px solid var(--blue-lt);border-radius:12px;
+  box-shadow:0 8px 32px rgba(28,69,135,.18);padding:14px;width:270px;
+  animation:fadeUp .15s ease;user-select:none;
+}
+.dp-popup.align-right{left:auto;right:0}
+.dp-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dp-nav-btn{background:none;border:none;cursor:pointer;width:28px;height:28px;
+  border-radius:6px;font-size:16px;color:var(--blue);display:flex;align-items:center;
+  justify-content:center;transition:background .12s}
+.dp-nav-btn:hover{background:var(--blue-bg)}
+.dp-month-label{font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;
+  padding:4px 8px;border-radius:6px;transition:background .12s}
+.dp-month-label:hover{background:var(--blue-bg)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-dow{font-size:10px;font-weight:700;text-align:center;color:var(--gray);
+  padding:4px 0;text-transform:uppercase;letter-spacing:.4px}
+.dp-day{font-size:13px;text-align:center;padding:6px 2px;border-radius:7px;
+  cursor:pointer;color:var(--dark);transition:background .1s,color .1s;font-weight:500}
+.dp-day:hover{background:var(--blue-bg);color:var(--blue)}
+.dp-day.today{font-weight:800;color:var(--blue)}
+.dp-day.selected{background:var(--blue);color:white!important;font-weight:700}
+.dp-day.other-month{color:#ccc}
+.dp-day.disabled{color:#ddd;cursor:not-allowed;pointer-events:none}
+.dp-ym-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dp-ym-item{padding:8px 4px;border-radius:8px;text-align:center;cursor:pointer;
+  font-size:13px;font-weight:600;color:var(--dark);transition:background .1s}
+.dp-ym-item:hover{background:var(--blue-bg);color:var(--blue)}
+.dp-ym-item.selected{background:var(--blue);color:white}
+
+/* ── WEEKLY TARGET ── */
+.target-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-bottom:28px}
+.target-card{background:white;border-radius:18px;padding:36px 32px;border:1px solid var(--border);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.target-card-stripe{height:4px;border-radius:14px 14px 0 0;position:absolute;top:0;left:0;right:0}
+.target-card-lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--gray);margin-bottom:16px}
+.target-card-nums{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.target-card-cur{font-size:58px;font-weight:800;color:var(--dark);line-height:1}
+.target-card-sep{font-size:22px;color:var(--gray)}
+.target-card-tgt{font-size:26px;font-weight:700;color:var(--gray)}
+.target-progress{height:16px;background:var(--gray-lt);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.target-bar{height:100%;border-radius:5px;transition:width .5s ease}
+.target-pct{font-size:15px;font-weight:800;text-align:right;margin-top:4px}
+.target-edit-row{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.target-edit-row label{font-size:11px;color:var(--gray);font-weight:700;white-space:nowrap}
+.target-edit-inp{flex:1;padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;font-weight:700;outline:none;min-width:0;transition:border-color .15s}
+.target-edit-inp:focus{border-color:var(--blue)}
+.target-save-btn{padding:6px 14px;background:var(--blue);color:white;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.target-save-btn:hover{background:#174ea6}
+.qtc-shift-tabs{display:flex;gap:0;border-bottom:2px solid var(--blue-lt);margin-bottom:0}
+.qtc-tab{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:700;border-bottom:2px solid transparent;color:var(--gray);margin-bottom:-2px;transition:all .15s}
+.qtc-tab.active{border-bottom-color:var(--blue);color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-screen">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="logo-badge">
+          <svg width="50" height="50" viewBox="0 0 80 80"><text x="50%" y="56" font-family="Arial Black,Arial" font-weight="900" font-size="32" fill="#1c4587" letter-spacing="-1" text-anchor="middle">ME</text></svg>
+        </div>
+        <h1>METI Dashboard</h1>
+        <div style="display:flex;justify-content:center;margin-top:8px;margin-bottom:2px">
+          <div id="loginNetStatus" style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:#d4edda;color:#1e8e3e;border:1.5px solid #1e8e3e;transition:all .3s">
+            <span id="loginNetDot" style="width:7px;height:7px;border-radius:50%;background:#1e8e3e;display:inline-block"></span>
+            <span id="loginNetLabel">Online</span>
+          </div>
+        </div>
+        <p>Data Labeling Operations Center</p>
+      </div>
+      <form id="loginForm" autocomplete="on">
+        <div class="inp-wrap">
+          <label>Name or Email</label>
+          <input type="text" id="lEmail" autocomplete="username" placeholder="Enter name or email">
+        </div>
+        <div class="inp-wrap">
+          <label>Password</label>
+          <div class="pwd-wrap">
+            <input type="password" id="lPass" autocomplete="current-password" placeholder="Enter password">
+            <button type="button" class="eye-btn" id="eyeBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+      </form>
+      <div class="login-err" id="loginErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashScreen" style="display:none">
+  <div class="dash">
+    <div class="sidebar">
+      <div class="sb-logo">
+        <div class="logo-row">
+          <div class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 80 80"><text x="50%" y="60" font-family="Arial Black,Arial" font-weight="900" font-size="42" fill="white" letter-spacing="-2" text-anchor="middle">ME</text></svg>
+          </div>
+          <div><h2>METI</h2><span>Operations Dashboard</span></div>
+        </div>
+      </div>
+      <nav class="sb-nav">
+        <div class="nav-section">Main</div>
+        <div class="nav-item active" id="nav-home" data-page="home">Home</div>
+        <div class="nav-item" id="nav-data" data-page="data">Data</div>
+        <div class="nav-item" id="nav-labelers" data-page="labelers">Top Labelers</div>
+        <div class="nav-item" id="nav-qtc" data-page="qtc">Top QTC</div>
+        <div class="nav-section admin-only" style="display:none">Admin</div>
+        <div class="nav-item admin-only" id="nav-users" data-page="users" style="display:none">Users</div>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="su-name" id="sbName">-</div>
+          <div class="su-email" id="sbEmail">-</div>
+          <div class="su-shift" id="sbShift" style="display:none"></div>
+        </div>
+        <div class="sb-role-wrap">
+          <span class="role-badge" id="sbRole">-</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- TOPBAR with GLOBAL DATE FILTER -->
+      <div class="topbar">
+        <div class="tb-title-block">
+          <div class="tb-title" id="topTitle">Home</div>
+          <div class="tb-sub" id="topSub">Overview &amp; Statistics</div>
+        </div>
+
+        <!-- Global shared date filter -->
+        <div class="global-date-bar">
+          <span class="gdb-label">From</span>
+          <div class="dp-wrap" id="dpWrap-gFrom">
+            <input type="text" class="dp-input" id="gFrom" readonly placeholder="Date" autocomplete="off">
+            <span class="dp-icon">&#128197;</span>
+          </div>
+          <select class="fb-time" id="gFromTime"></select>
+
+          <span class="gdb-sep">→</span>
+
+          <span class="gdb-label">To</span>
+          <div class="dp-wrap" id="dpWrap-gTo">
+            <input type="text" class="dp-input" id="gTo" readonly placeholder="Date" autocomplete="off">
+            <span class="dp-icon">&#128197;</span>
+          </div>
+          <select class="fb-time" id="gToTime"></select>
+
+          <button class="fbtn fbtn-primary" id="btnGFilter">Filter</button>
+          <button class="fbtn fbtn-ghost" id="btnGClear">&#10005; Clear</button>
+        </div>
+
+        <div class="tb-right">
+          <div style="font-size:12px;color:var(--gray)" id="topClock"></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-weight:700">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 2s infinite"></span>LIVE
+          </div>
+          <div id="netStatus" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:var(--green-lt);color:var(--green);border:1.5px solid var(--green);transition:all .3s">
+            <span id="netDot" style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span>
+            <span id="netLabel">Online</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- HOME PAGE -->
+        <div id="pgHome">
+          <div id="shiftBannerHome" style="display:none" class="shift-banner">
+            Showing data for your shift: <strong id="shiftBannerHomeText"></strong>
+          </div>
+          <div id="statsArea"><div class="loading"><div class="spin"></div> Loading...</div></div>
+        </div>
+
+        <!-- DATA PAGE -->
+        <div id="pgData" style="display:none">
+          <div id="shiftBannerData" style="display:none" class="shift-banner">
+            Showing data for your shift: <strong id="shiftBannerDataText"></strong>
+          </div>
+          <!-- Only modality / unit / shift / search filters remain here -->
+          <div class="filter-bar">
+            <div style="width:100%;display:flex;gap:6px;flex-wrap:wrap" id="modBtns">
+              <button class="mod-btn" data-mod="all"      style="background:var(--blue);color:white;border-color:var(--blue)">All</button>
+              <button class="mod-btn" data-mod="lane"     >Lane</button>
+              <button class="mod-btn" data-mod="lidar"    >Lidar</button>
+              <button class="mod-btn" data-mod="lane_fp"  >Lane FP</button>
+              <button class="mod-btn" data-mod="lane_qa"  >Lane QA</button>
+              <button class="mod-btn" data-mod="lidar_fp" >Lidar FP</button>
+              <button class="mod-btn" data-mod="lidar_qa" >Lidar QA</button>
+            </div>
+            <div style="width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px" id="unitBtns">
+              <span style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px">Unit</span>
+              <button class="mod-btn data-unit-btn" data-dunit="all" style="background:var(--blue);color:white;border-color:var(--blue)">All</button>
+            </div>
+            <div style="width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px" id="shiftBtns">
+              <span style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px">Shift</span>
+              <button class="mod-btn data-shift-btn" data-dshift="all" style="background:var(--blue);color:white;border-color:var(--blue)">All</button>
+              <button class="mod-btn data-shift-btn" data-dshift="Morning">Morning</button>
+              <button class="mod-btn data-shift-btn" data-dshift="Night">Night</button>
+              <button class="mod-btn data-shift-btn" data-dshift="Over Night">Over Night</button>
+              <button class="mod-btn data-shift-btn" data-dshift="Over Shift">Over Shift</button>
+            </div>
+            <div style="width:100%;display:flex;align-items:center;gap:8px;margin-top:8px">
+              <select id="searchField" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;font-weight:700;color:var(--dark);background:#fff;outline:none;cursor:pointer;min-width:130px">
+                <option value="labeler">Labeler</option>
+                <option value="queue">Queue</option>
+                <option value="unit">Unit</option>
+                <option value="qtc">QTC</option>
+                <option value="yubikey">Yubikey</option>
+                <option value="link">Link</option>
+              </select>
+              <div style="flex:1;position:relative;max-width:400px">
+                <input type="text" id="searchInput" placeholder="Search..." autocomplete="off"
+                  style="width:100%;padding:7px 34px 7px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;outline:none;transition:border-color .15s;color:var(--dark)">
+                <button id="searchClearBtn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:16px;color:var(--gray);cursor:pointer;display:none;padding:0;line-height:1">&#10005;</button>
+              </div>
+            </div>
+          </div>
+          <div id="dataArea"><div class="loading"><div class="spin"></div> Loading...</div></div>
+        </div>
+
+        <!-- USERS PAGE -->
+        <div id="pgUsers" style="display:none">
+          <div class="sec-toolbar">
+            <div class="sec-hdr" style="margin:0;flex:1">All Dashboard Users</div>
+            <button class="add-btn" id="btnAddUser">+ Add User</button>
+          </div>
+          <div id="usersArea"><div class="loading"><div class="spin"></div> Loading...</div></div>
+        </div>
+
+        <!-- TOP LABELERS PAGE -->
+        <div id="pgLabelers" style="display:none">
+          <div id="labelersBanner" style="display:none" class="shift-banner">
+            Showing data for your shift: <strong id="labelersBannerText"></strong>
+          </div>
+          <div id="labelersArea"><div class="loading"><div class="spin"></div> Loading...</div></div>
+        </div>
+
+        <!-- TOP QTC PAGE -->
+        <div id="pgQtc" style="display:none">
+          <div id="qtcArea"><div class="loading"><div class="spin"></div> Loading...</div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV mobile -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="bn-item active" id="bn-home" data-page="home"><span>Home</span></button>
+      <button class="bn-item" id="bn-data" data-page="data"><span>Data</span></button>
+      <button class="bn-item admin-only" id="bn-users" data-page="users" style="display:none"><span>Users</span></button>
+      <button class="bn-item" id="bn-logout"><span>Logout</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-backdrop" id="modalBd">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Add User</h3>
+      <button class="modal-close" id="modalCloseBtn">&#10005;</button>
+    </div>
+    <input type="hidden" id="mId">
+    <div class="inp-wrap"><label>Full Name</label><input type="text" id="mName" placeholder="Full Name"></div>
+    <div class="inp-wrap" id="emailRow"><label>Email</label><input type="email" id="mEmail" placeholder="email@meti.ai"></div>
+    <div class="inp-wrap" id="pwdRow"><label>Password</label><input type="text" id="mPwd" placeholder="Password"></div>
+    <div class="inp-wrap">
+      <label>Role</label>
+      <select id="mRole" class="sel-inp">
+        <option value="admin">Admin</option>
+        <option value="sm">SM (Senior Manager)</option>
+        <option value="svv">SVV (Senior Supervisor)</option>
+        <option value="sv">SV (Supervisor)</option>
+        <option value="qtc" selected>QTC</option>
+      </select>
+    </div>
+    <div class="inp-wrap">
+      <label>Shift <span style="color:var(--gray);font-weight:400;text-transform:none">(اتركها فاضية لو بيشوف كل الشيفتات)</span></label>
+      <select id="mShift" class="sel-inp">
+        <option value="">— All Shifts —</option>
+        <option value="Morning">Morning</option>
+        <option value="Night">Night</option>
+        <option value="Over Night">Over Night</option>
+        <option value="Over Shift">Over Shift</option>
+      </select>
+    </div>
+    <div class="inp-wrap" id="activeRow" style="display:none">
+      <label>Status</label>
+      <select id="mActive" class="sel-inp">
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="modalCancelBtn">Cancel</button>
+      <button class="btn-save" id="modalSaveBtn">Save</button>
+    </div>
+    <div class="modal-err" id="modalErr"></div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detailBd">
+  <div class="modal modal-wide">
+    <div class="modal-hdr">
+      <h3 id="detailTitle">Task Details</h3>
+      <button class="modal-close" id="detailCloseBtn">&#10005;</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════════════════
+var ROLES_SEE_ALL = ['admin','sm','svv','sv'];
+var ROLES_OWN     = ['qtc'];
+var ROLES_MANAGE_USERS = ['admin'];
+var ROLES_VIEW_DATA    = ['admin','sm','svv','sv','qtc'];
+
+var F = {
+  labeler  : 'labeler_name',
+  shift    : 'shift',
+  unit     : 'unit',
+  modality : 'modality',
+  pass     : 'pass',
+  queue    : 'queue_name',
+  objects  : 'object_count',
+  date     : 'created_at',
+  qc       : 'qtc_name',
+  ubkey    : 'yubikey_email',
+  link     : 'task_link',
+  stage    : 'stage',
+};
+
+// ════════════════════════════════════════════════════════════════════
+// TIME HELPERS
+// ════════════════════════════════════════════════════════════════════
+function todayISO(){
+  var d=new Date();
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// CUSTOM DATE PICKER ENGINE
+// ════════════════════════════════════════════════════════════════════
+var DP = {
+  vals: {},
+  active: null,
+  view: 'days',
+  viewYear: 0,
+  viewMonth: 0,
+
+  fmtDisplay: function(iso){
+    if(!iso) return '';
+    var p=iso.split('-'),y=p[0],m=parseInt(p[1]),d=parseInt(p[2]);
+    var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return mn[m-1]+' '+d+', '+y;
+  },
+
+  setVal: function(inputId, iso, triggerChange){
+    DP.vals[inputId]=iso;
+    var el=gid(inputId);
+    if(el) el.value=DP.fmtDisplay(iso);
+    if(triggerChange && iso) DP.onChange(inputId);
+  },
+
+  getVal: function(inputId){
+    return DP.vals[inputId]||'';
+  },
+
+  // All date pickers now trigger global reload
+  onChange: function(inputId){
+    if(SESSION) applyGlobalFilter();
+  },
+
+  open: function(inputId){
+    DP.close();
+    var iso=DP.getVal(inputId)||todayISO();
+    var p=iso.split('-');
+    DP.active=inputId;
+    DP.view='days';
+    DP.viewYear=parseInt(p[0]);
+    DP.viewMonth=parseInt(p[1])-1;
+    DP.render();
+    var inp=gid(inputId);
+    if(inp) inp.classList.add('open');
+  },
+
+  close: function(){
+    var existing=document.querySelector('.dp-popup');
+    if(existing) existing.remove();
+    if(DP.active){
+      var inp=gid(DP.active);
+      if(inp) inp.classList.remove('open');
+    }
+    DP.active=null;
+  },
+
+  render: function(){
+    var existing=document.querySelector('.dp-popup');
+    if(existing) existing.remove();
+    if(!DP.active) return;
+
+    var popup=document.createElement('div');
+    popup.className='dp-popup';
+    popup.setAttribute('data-dp','1');
+
+    if(DP.active==='gTo') popup.classList.add('align-right');
+
+    if(DP.view==='days'){
+      popup.innerHTML=DP.buildDaysHTML();
+    } else if(DP.view==='months'){
+      popup.innerHTML=DP.buildMonthsHTML();
+    } else {
+      popup.innerHTML=DP.buildYearsHTML();
+    }
+
+    var wrap=document.getElementById('dpWrap-'+DP.active);
+    if(!wrap){
+      var inp=gid(DP.active);
+      if(inp&&inp.parentNode) wrap=inp.parentNode;
+    }
+    if(wrap){ wrap.style.position='relative'; wrap.appendChild(popup); }
+
+    popup.addEventListener('click', DP.handleClick);
+    popup.addEventListener('mousedown', function(e){e.preventDefault();});
+  },
+
+  buildDaysHTML: function(){
+    var mn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var dow=['Su','Mo','Tu','We','Th','Fr','Sa'];
+    var h='<div class="dp-nav">'
+      +'<button class="dp-nav-btn" data-dp-act="prev">&#8249;</button>'
+      +'<span class="dp-month-label" data-dp-act="switchMonths">'+mn[DP.viewMonth]+' '+DP.viewYear+'</span>'
+      +'<button class="dp-nav-btn" data-dp-act="next">&#8250;</button>'
+      +'</div><div class="dp-grid">';
+    dow.forEach(function(d){h+='<div class="dp-dow">'+d+'</div>';});
+
+    var today=todayISO();
+    var selISO=DP.getVal(DP.active)||'';
+    var firstDay=new Date(DP.viewYear, DP.viewMonth, 1).getDay();
+    var daysInMonth=new Date(DP.viewYear, DP.viewMonth+1, 0).getDate();
+    var prevDays=new Date(DP.viewYear, DP.viewMonth, 0).getDate();
+
+    for(var i=firstDay-1;i>=0;i--){
+      h+='<div class="dp-day other-month">'+(prevDays-i)+'</div>';
+    }
+    for(var d2=1;d2<=daysInMonth;d2++){
+      var iso=DP.viewYear+'-'+('0'+(DP.viewMonth+1)).slice(-2)+'-'+('0'+d2).slice(-2);
+      var cls='dp-day';
+      if(iso===today) cls+=' today';
+      if(iso===selISO) cls+=' selected';
+      h+='<div class="'+cls+'" data-dp-act="pick" data-dp-iso="'+iso+'">'+d2+'</div>';
+    }
+    var cells=firstDay+daysInMonth;
+    var nextDays=cells%7===0?0:7-cells%7;
+    for(var n=1;n<=nextDays;n++){
+      h+='<div class="dp-day other-month">'+n+'</div>';
+    }
+    h+='</div>';
+    return h;
+  },
+
+  buildMonthsHTML: function(){
+    var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var selISO=DP.getVal(DP.active)||'';
+    var selMonth=selISO?parseInt(selISO.split('-')[1])-1:-1;
+    var selYear=selISO?parseInt(selISO.split('-')[0]):-1;
+    var h='<div class="dp-nav">'
+      +'<button class="dp-nav-btn" data-dp-act="prevYear">&#8249;</button>'
+      +'<span class="dp-month-label" data-dp-act="switchYears">'+DP.viewYear+'</span>'
+      +'<button class="dp-nav-btn" data-dp-act="nextYear">&#8250;</button>'
+      +'</div><div class="dp-ym-grid">';
+    mn.forEach(function(m,i){
+      var cls='dp-ym-item'+(i===selMonth&&DP.viewYear===selYear?' selected':'');
+      h+='<div class="'+cls+'" data-dp-act="pickMonth" data-dp-mi="'+i+'">'+m+'</div>';
+    });
+    h+='</div>';
+    return h;
+  },
+
+  buildYearsHTML: function(){
+    var selISO=DP.getVal(DP.active)||'';
+    var selYear=selISO?parseInt(selISO.split('-')[0]):-1;
+    var startY=Math.floor(DP.viewYear/12)*12;
+    var h='<div class="dp-nav">'
+      +'<button class="dp-nav-btn" data-dp-act="prevDecade">&#8249;</button>'
+      +'<span class="dp-month-label">'+startY+' – '+(startY+11)+'</span>'
+      +'<button class="dp-nav-btn" data-dp-act="nextDecade">&#8250;</button>'
+      +'</div><div class="dp-ym-grid">';
+    for(var y=startY;y<startY+12;y++){
+      var cls='dp-ym-item'+(y===selYear?' selected':'');
+      h+='<div class="'+cls+'" data-dp-act="pickYear" data-dp-y="'+y+'">'+y+'</div>';
+    }
+    h+='</div>';
+    return h;
+  },
+
+  handleClick: function(e){
+    var el=e.target.closest('[data-dp-act]');
+    if(!el) return;
+    var act=el.getAttribute('data-dp-act');
+    if(act==='prev'){DP.viewMonth--;if(DP.viewMonth<0){DP.viewMonth=11;DP.viewYear--;}DP.render();}
+    else if(act==='next'){DP.viewMonth++;if(DP.viewMonth>11){DP.viewMonth=0;DP.viewYear++;}DP.render();}
+    else if(act==='prevYear'){DP.viewYear--;DP.render();}
+    else if(act==='nextYear'){DP.viewYear++;DP.render();}
+    else if(act==='prevDecade'){DP.viewYear-=12;DP.render();}
+    else if(act==='nextDecade'){DP.viewYear+=12;DP.render();}
+    else if(act==='switchMonths'){DP.view='months';DP.render();}
+    else if(act==='switchYears'){DP.view='years';DP.render();}
+    else if(act==='pickMonth'){
+      DP.viewMonth=parseInt(el.getAttribute('data-dp-mi'));
+      DP.view='days';DP.render();
+    }
+    else if(act==='pickYear'){
+      DP.viewYear=parseInt(el.getAttribute('data-dp-y'));
+      DP.view='months';DP.render();
+    }
+    else if(act==='pick'){
+      var iso=el.getAttribute('data-dp-iso');
+      DP.setVal(DP.active, iso, false); // don't auto-trigger on pick, wait for Filter btn
+      DP.close();
+    }
+  }
+};
+
+document.addEventListener('mousedown', function(e){
+  if(DP.active && !e.target.closest('[data-dp]') && !e.target.closest('.dp-wrap')){
+    DP.close();
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════
+// GLOBAL DATE FILTER HELPERS
+// ════════════════════════════════════════════════════════════════════
+function buildTimeSelects(){
+  var html='';
+  for(var h=0;h<24;h++){
+    for(var m=0;m<60;m+=30){
+      var hh=('0'+h).slice(-2),mm=m===0?'00':'30',val=hh+':'+mm;
+      var h12,ampm;
+      if(h===0){h12=12;ampm='AM';}else if(h<12){h12=h;ampm='AM';}
+      else if(h===12){h12=12;ampm='PM';}else{h12=h-12;ampm='PM';}
+      html+='<option value="'+val+'">'+h12+':'+mm+' '+ampm+'</option>';
+    }
+  }
+  html+='<option value="23:59">End of Day</option>';
+
+  // Only populate the GLOBAL time selects
+  ['gFromTime','gToTime'].forEach(function(id){
+    var el=gid(id);if(el)el.innerHTML=html;
+  });
+
+  var t=todayISO();
+  DP.setVal('gFrom', t, false);
+  DP.setVal('gTo',   t, false);
+  sv('gFromTime','00:00');
+  sv('gToTime','23:59');
+
+  // Wire date pickers
+  ['gFrom','gTo'].forEach(function(id){
+    var el=gid(id);
+    if(el){
+      el.addEventListener('click', function(){ DP.open(id); });
+      el.addEventListener('keydown', function(e){
+        if(e.key==='Enter'||e.key===' ') DP.open(id);
+        if(e.key==='Escape') DP.close();
+      });
+    }
+  });
+}
+
+function getGlobalISO(dateId, timeId){
+  var iso=DP.getVal(dateId);
+  if(!iso) return null;
+  var t=gid(timeId);
+  var timeVal=t?t.value:'00:00';
+  var secPart=(timeVal==='23:59')?'59':'00';
+  return iso+'T'+timeVal+':'+secPart;
+}
+
+function getGlobalFrom(){ return getGlobalISO('gFrom','gFromTime'); }
+function getGlobalTo()  { return getGlobalISO('gTo','gToTime'); }
+
+// Apply filter to whichever page is currently visible
+function applyGlobalFilter(){
+  if(!SESSION) return;
+  var activePage=getCurrentPage();
+  if(activePage==='home')     loadStats();
+  if(activePage==='data')     loadData();
+  if(activePage==='labelers') loadLabelers();
+  if(activePage==='qtc')      loadQtc();
+}
+
+function getCurrentPage(){
+  var pages=['home','data','labelers','qtc','users'];
+  for(var i=0;i<pages.length;i++){
+    var el=gid('pg'+pages[i].charAt(0).toUpperCase()+pages[i].slice(1));
+    if(el&&el.style.display!=='none') return pages[i];
+  }
+  return 'home';
+}
+
+function toAMPM(t){
+  if(!t||t.length<5) return t||'-';
+  var p=t.substring(0,5).split(':'),h=parseInt(p[0]),m=p[1];
+  var ampm=h>=12?'PM':'AM',h12=h===0?12:(h>12?h-12:h);
+  return h12+':'+m+' '+ampm;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// NAME / UBKEY HELPERS
+// ════════════════════════════════════════════════════════════════════
+function titleCase(s){
+  if(!s) return '-';
+  s=s.trim();
+  if(s.indexOf(' ')!==-1)
+    return s.split(' ').map(function(w){return w.length?w[0].toUpperCase()+w.slice(1).toLowerCase():'';}).join(' ');
+  return s[0].toUpperCase()+s.slice(1).toLowerCase();
+}
+function fmtUbkey(raw){
+  if(!raw) return '-';
+  raw=raw.toString().trim();
+  var local=raw.replace(/@meti\.ai$/i,'').replace(/^me/i,'').replace(/\D/g,'');
+  if(!local) return raw;
+  return 'me'+('000000'+local).slice(-6)+'@meti.ai';
+}
+
+// ════════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════════
+var SESSION=null, TOKEN=null;
+var dataAll=[], dataPage=1, PAGE_SZ=50;
+var cachedStats=null, cachedUser=null;
+var activeSFilter=null, activeRFilter=null;
+var activeDrillCard=null, activeDrillShift=null;
+var currentLabSortKey='total';
+var renderLabList = function(sortKey){ };
+
+var MOD_COLORS={
+  all:     {bg:'var(--blue)',   border:'var(--blue)'},
+  lane:    {bg:'var(--green)',  border:'var(--green)'},
+  lidar:   {bg:'var(--teal)',   border:'var(--teal)'},
+  lane_fp: {bg:'#2d5fa8',      border:'#2d5fa8'},
+  lane_qa: {bg:'var(--orange)',border:'var(--orange)'},
+  lidar_fp:{bg:'#007b83',      border:'#007b83'},
+  lidar_qa:{bg:'var(--purple)',border:'var(--purple)'},
+};
+
+var SORT_PILLS=[
+  {key:'total', label:'Total',   activeClass:'active-total'},
+  {key:'lfp',   label:'Lane FP', activeClass:'active-lfp'},
+  {key:'lqa',   label:'Lane QA', activeClass:'active-lqa'},
+  {key:'lifp',  label:'Lidar FP',activeClass:'active-lifp'},
+  {key:'liqa',  label:'Lidar QA',activeClass:'active-liqa'},
+];
+
+// ════════════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════════════
+function gid(id){return document.getElementById(id);}
+function shtml(id,h){gid(id).innerHTML=h;}
+function show(id){gid(id).style.display='block';}
+function hide(id){gid(id).style.display='none';}
+function sv(id,val){var el=gid(id);if(el)el.value=val;}
+function hasRole(role,list){return list.indexOf(role)!==-1;}
+function tryParse(s){try{return JSON.parse(s);}catch(e){return null;}}
+function toast(msg,type){
+  var el=gid('toast');el.textContent=msg;el.className='toast show '+(type||'ok');
+  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},3000);
+}
+function nShift(s){return s.replace(/\s*\(.*?\)/g,'').replace(/\s*12\s*H/gi,'').trim();}
+function shiftBadge(s){
+  if(s==='Morning')    return 'b-morning';
+  if(s==='Night')      return 'b-night';
+  if(s==='Over Night') return 'b-overnight';
+  if(s==='Over Shift') return 'b-overshift';
+  return '';
+}
+function mkCard(label,val,color,icon,sub,dtype){
+  return '<div class="card" data-dtype="'+(dtype||'')+'"><div class="card-stripe cs-'+color+'"></div>'
+    +'<div class="card-icon">'+icon+'</div><div class="card-lbl">'+label+'</div>'
+    +'<div class="card-val">'+val+'</div><div class="card-sub">'+sub+'</div></div>';
+}
+function userSeeOwnOnly(){
+  return SESSION && hasRole(SESSION.role,ROLES_OWN) && SESSION.shift;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════════
+window.onload=function(){
+  buildTimeSelects();
+  TOKEN  =sessionStorage.getItem('dk_tok');
+  SESSION=TOKEN?tryParse(sessionStorage.getItem('dk_usr')):null;
+  initStatsListener();
+  if(SESSION){showDash();loadStats();}
+
+  setInterval(function(){
+    gid('topClock').textContent=new Date().toLocaleString('en-US',{
+      weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  },1000);
+  setInterval(function(){if(!SESSION||!TOKEN)return;if(getCurrentPage()==='home')loadStats();},60000);
+
+  ['lEmail','lPass'].forEach(function(id){
+    var el=gid(id);
+    el.addEventListener('input',function(){
+      var c=el.value.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g,'');
+      if(c!==el.value){el.value=c;showLoginErr('English only.');}
+      else gid('loginErr').style.display='none';
+    });
+    el.addEventListener('keypress',function(e){if(/[\u0600-\u06FF]/.test(e.key))e.preventDefault();});
+  });
+
+  gid('loginForm').addEventListener('submit',function(e){e.preventDefault();doLogin();});
+
+  gid('eyeBtn').addEventListener('click',function(){
+    var inp=gid('lPass'),sh=inp.type==='text';inp.type=sh?'password':'text';
+    gid('eyeBtn').innerHTML=sh
+      ?'<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+      :'<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  });
+
+  gid('logoutBtn').addEventListener('click',doLogout);
+
+  function updateNet(){
+    var on=navigator.onLine,g='#1e8e3e',gl='#d4edda',r='#c5221f',rl='#fce8e6';
+    var lbl=on?'Online':'Offline',bg=on?gl:rl,col=on?g:r;
+    var el=gid('netStatus'),dot=gid('netDot'),lb=gid('netLabel');
+    if(el){el.style.background=bg;el.style.color=col;el.style.borderColor=col;dot.style.background=col;lb.textContent=lbl;}
+    var el2=gid('loginNetStatus'),d2=gid('loginNetDot'),l2=gid('loginNetLabel');
+    if(el2){el2.style.background=bg;el2.style.color=col;el2.style.borderColor=col;d2.style.background=col;l2.textContent=lbl;}
+  }
+  updateNet();
+  window.addEventListener('online',updateNet); window.addEventListener('offline',updateNet);
+
+  document.querySelectorAll('.nav-item[data-page]').forEach(function(el){
+    el.addEventListener('click',function(){navTo(el.getAttribute('data-page'));});
+  });
+  document.querySelectorAll('.bottom-nav .bn-item[data-page]').forEach(function(el){
+    el.addEventListener('click',function(){navTo(el.getAttribute('data-page'));});
+  });
+  var bnL=gid('bn-logout');if(bnL)bnL.addEventListener('click',doLogout);
+
+  // ── GLOBAL FILTER BUTTONS ──
+  gid('btnGFilter').addEventListener('click', applyGlobalFilter);
+  gid('btnGClear').addEventListener('click',function(){
+    var t=todayISO();
+    DP.setVal('gFrom',t,false); DP.setVal('gTo',t,false);
+    sv('gFromTime','00:00'); sv('gToTime','23:59');
+    applyGlobalFilter();
+  });
+  // Auto-trigger on time change
+  ['gFromTime','gToTime'].forEach(function(id){
+    var el=gid(id);if(el)el.addEventListener('change',applyGlobalFilter);
+  });
+
+  // Wire static All unit btn
+  var allUnitBtn=document.querySelector('.data-unit-btn[data-dunit="all"]');
+  if(allUnitBtn)allUnitBtn.addEventListener('click',function(){toggleDataUnit('all');});
+  // Wire shift buttons
+  document.querySelectorAll('.data-shift-btn').forEach(function(b){
+    b.addEventListener('click',function(){toggleDataShift(b.getAttribute('data-dshift'));});
+  });
+  // Wire search
+  var searchInp=gid('searchInput'),searchSel=gid('searchField'),searchClr=gid('searchClearBtn');
+  if(searchInp){
+    searchInp.addEventListener('input',function(){
+      activeDataSearch.query=searchInp.value;
+      if(searchClr)searchClr.style.display=searchInp.value?'block':'none';
+      dataPage=1;renderDataFiltered();
+    });
+    searchInp.addEventListener('focus',function(){searchInp.style.borderColor='var(--blue)';});
+    searchInp.addEventListener('blur',function(){searchInp.style.borderColor='var(--border)';});
+  }
+  if(searchSel){
+    searchSel.addEventListener('change',function(){
+      activeDataSearch.field=searchSel.value;
+      if(activeDataSearch.query){dataPage=1;renderDataFiltered();}
+    });
+  }
+  if(searchClr){
+    searchClr.addEventListener('click',function(){
+      searchInp.value='';activeDataSearch.query='';searchClr.style.display='none';
+      dataPage=1;renderDataFiltered();
+    });
+  }
+  document.querySelectorAll('.mod-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var mod=b.getAttribute('data-mod');
+      if(mod==='all'){activeModFilters.clear();activeModFilters.add('all');}
+      else{
+        activeModFilters.delete('all');
+        if(activeModFilters.has(mod)){activeModFilters.delete(mod);if(activeModFilters.size===0)activeModFilters.add('all');}
+        else activeModFilters.add(mod);
+        if(activeModFilters.has('lane')&&activeModFilters.has('lidar')){activeModFilters.clear();activeModFilters.add('all');}
+      }
+      updateModBtns();dataPage=1;renderDataFiltered();
+    });
+  });
+  gid('btnAddUser').addEventListener('click',function(){openModal(null);});
+  gid('modalCloseBtn').addEventListener('click',closeModal);
+  gid('modalCancelBtn').addEventListener('click',closeModal);
+  gid('modalSaveBtn').addEventListener('click',saveUser);
+  gid('modalBd').addEventListener('click',function(e){if(e.target===gid('modalBd'))closeModal();});
+  gid('detailCloseBtn').addEventListener('click',closeDetail);
+  gid('detailBd').addEventListener('click',function(e){if(e.target===gid('detailBd'))closeDetail();});
+};
+
+// ════════════════════════════════════════════════════════════════════
+// MOD FILTERS
+// ════════════════════════════════════════════════════════════════════
+var activeModFilters=new Set(['all']);
+var activeDataUnits=new Set(['all']);
+var activeDataShifts=new Set(['all']);
+var activeDataSearch={field:'labeler',query:''};
+function updateModBtns(){
+  document.querySelectorAll('.mod-btn').forEach(function(b){
+    var mod=b.getAttribute('data-mod'),act=activeModFilters.has(mod);
+    b.style.background=act?MOD_COLORS[mod].bg:'white';
+    b.style.color=act?'white':'var(--gray)';
+    b.style.borderColor=act?MOD_COLORS[mod].border:'var(--border)';
+  });
+}
+function getFilteredData(){
+  var base=dataAll;
+  if(!activeModFilters.has('all')&&!(activeModFilters.has('lane')&&activeModFilters.has('lidar'))){
+    base=base.filter(function(r){
+      var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+      var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+      if(activeModFilters.has('lane')    &&isL)              return true;
+      if(activeModFilters.has('lidar')   &&isLi)             return true;
+      if(activeModFilters.has('lane_fp') &&isL &&pass==='FP') return true;
+      if(activeModFilters.has('lane_qa') &&isL &&pass==='QA') return true;
+      if(activeModFilters.has('lidar_fp')&&isLi&&pass==='FP') return true;
+      if(activeModFilters.has('lidar_qa')&&isLi&&pass==='QA') return true;
+      return false;
+    });
+  }
+  if(!activeDataUnits.has('all')){
+    base=base.filter(function(r){return activeDataUnits.has((r[F.unit]||'').trim());});
+  }
+  if(!activeDataShifts.has('all')){
+    base=base.filter(function(r){return activeDataShifts.has(nShift(r[F.shift]||''));});
+  }
+  if(activeDataSearch.query){
+    var q=activeDataSearch.query.toLowerCase().trim();
+    var fld=activeDataSearch.field;
+    base=base.filter(function(r){
+      var val='';
+      if(fld==='labeler') val=titleCase(r[F.labeler]||'');
+      else if(fld==='queue')   val=(r[F.queue]||'');
+      else if(fld==='unit')    val=(r[F.unit]||'');
+      else if(fld==='qtc')     val=titleCase(r[F.qc]||'');
+      else if(fld==='yubikey') val=fmtUbkey(r[F.ubkey]||'');
+      else if(fld==='link')    val=(r[F.link]||'');
+      return val.toLowerCase().indexOf(q)!==-1;
+    });
+  }
+  return base;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════════════════════
+function doLogin(){
+  var id=gid('lEmail').value.trim(),pwd=gid('lPass').value.toLowerCase();
+  if(!id||!pwd){showLoginErr('Enter name/email and password');return;}
+  var btn=gid('loginBtn');btn.textContent='...';btn.disabled=true;
+  gid('loginErr').style.display='none';
+  google.script.run
+    .withSuccessHandler(function(r){
+      btn.textContent='Sign In';btn.disabled=false;
+      if(!r.ok){showLoginErr(r.msg);return;}
+      TOKEN=r.token;SESSION=r.user;
+      sessionStorage.setItem('dk_tok',TOKEN);
+      sessionStorage.setItem('dk_usr',JSON.stringify(SESSION));
+      showDash();loadStats();
+    })
+    .withFailureHandler(function(e){btn.textContent='Sign In';btn.disabled=false;showLoginErr('Error: '+e.message);})
+    .login(id,pwd);
+}
+function doLogout(){
+  google.script.run.logout(TOKEN);
+  sessionStorage.clear();SESSION=null;TOKEN=null;cachedStats=null;
+  hide('dashScreen');show('loginScreen');gid('lPass').value='';
+}
+var ERR_MAP={
+  'كلمة المرور غلط':'Incorrect password.',
+  'كلمة السر غلط':'Incorrect password.',
+  'الباسورد غلط':'Incorrect password.',
+  'اسم المستخدم غلط':'User not found.',
+  'مش موجود':'User not found.',
+  'غير موجود':'User not found.',
+  'الحساب معطل':'Your account is inactive. Contact your administrator.',
+  'غير مفعل':'Your account is inactive. Contact your administrator.',
+  'inactive':'Your account is inactive. Contact your administrator.',
+  'not found':'User not found.',
+  'wrong password':'Incorrect password.',
+  'invalid':'Invalid username or password.',
+  'unauthorized':'Unauthorized. Please sign in again.',
+  'expired':'Session expired. Please sign in again.',
+  'network':'Network error. Check your connection and try again.',
+};
+function sanitizeErr(m){
+  if(!m) return 'An error occurred. Please try again.';
+  var lower=m.toLowerCase().trim();
+  for(var k in ERR_MAP){if(lower.indexOf(k.toLowerCase())!==-1) return ERR_MAP[k];}
+  if(/[؀-ۿ]/.test(m)) return 'Invalid username or password.';
+  return m.charAt(0).toUpperCase()+m.slice(1);
+}
+function showLoginErr(m){
+  var el=gid('loginErr');
+  el.textContent=sanitizeErr(m);
+  el.style.display='block';
+}
+
+function showDash(){
+  hide('loginScreen');gid('dashScreen').style.display='block';
+  gid('sbName').textContent=titleCase(SESSION.name);
+  gid('sbEmail').textContent=SESSION.email;
+  var shiftEl=gid('sbShift');
+  if(SESSION.shift){
+    shiftEl.innerHTML='Shift: <strong>'+SESSION.shift+'</strong>';
+    shiftEl.style.display='block';
+  }
+  var rb=gid('sbRole');
+  rb.textContent=SESSION.role.toUpperCase();
+  rb.className='role-badge rb-'+SESSION.role;
+  if(hasRole(SESSION.role,ROLES_MANAGE_USERS)){
+    document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='';});
+  }
+  if(!hasRole(SESSION.role,ROLES_VIEW_DATA)){
+    var nd=gid('nav-data');if(nd)nd.style.display='none';
+    var bd=gid('bn-data');if(bd)bd.style.display='none';
+  }
+  if(userSeeOwnOnly()){
+    gid('shiftBannerHomeText').textContent=SESSION.shift;
+    gid('shiftBannerDataText').textContent=SESSION.shift;
+    gid('shiftBannerHome').style.display='flex';
+    gid('shiftBannerData').style.display='flex';
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════════════════════════════
+var PAGES={
+  home    :{pg:'pgHome',     title:'Home',         sub:'Overview & Statistics'},
+  data    :{pg:'pgData',     title:'Data',          sub:'All Records'},
+  labelers:{pg:'pgLabelers', title:'Top Labelers',  sub:'Leaderboard by Shift'},
+  qtc     :{pg:'pgQtc',      title:'Top QTC',       sub:'QTC Performance'},
+  users   :{pg:'pgUsers',    title:'Users',         sub:'Manage Dashboard Users'},
+};
+function navTo(page){
+  if(page==='data'    &&SESSION&&!hasRole(SESSION.role,ROLES_VIEW_DATA))    return;
+  if(page==='users'   &&SESSION&&!hasRole(SESSION.role,ROLES_MANAGE_USERS)) return;
+  Object.keys(PAGES).forEach(function(k){
+    var s=k===page;
+    gid(PAGES[k].pg).style.display=s?'block':'none';
+    var nav=gid('nav-'+k);if(nav)nav.classList.toggle('active',s);
+    var bn=gid('bn-'+k);if(bn)bn.classList.toggle('active',s);
+  });
+  gid('topTitle').textContent=PAGES[page].title;
+  gid('topSub').textContent=PAGES[page].sub;
+  // Each page loads using the current global filter
+  if(page==='data')     loadData();
+  if(page==='users')    loadUsers();
+  if(page==='labelers') loadLabelers();
+  if(page==='qtc')      loadQtc();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// STATS (HOME) — uses global date filter
+// ════════════════════════════════════════════════════════════════════
+function loadStats(){
+  var from=getGlobalFrom(), to=getGlobalTo();
+  shtml('statsArea','<div class="loading"><div class="spin"></div> Loading stats...</div>');
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.err){shtml('statsArea','<div class="empty">Error: '+r.err+'</div>');return;}
+      cachedStats=r.data;cachedUser=r.user;
+      activeSFilter=null;activeRFilter=null;
+      renderStats(r.data,r.user);
+    })
+    .withFailureHandler(function(e){shtml('statsArea','<div class="empty">'+e.message+'</div>');})
+    .getStats(TOKEN,from,to);
+}
+
+function applyFilters(data){
+  return data.filter(function(r){
+    var s=nShift(r[F.shift]||'');
+    var u=(r[F.unit]||'').trim();
+    if(activeSFilter&&s!==activeSFilter) return false;
+    if(activeRFilter&&u!==activeRFilter) return false;
+    return true;
+  });
+}
+
+var rankColors=['gold','silver','bronze'];
+
+function renderStats(data,user){
+  var filtered=applyFilters(data);
+  var html='';
+  if(!filtered.length){shtml('statsArea','<div class="empty">No records found.</div>');return;}
+
+  var tot=filtered.length,laneFP=0,laneQA=0,lidarFP=0,lidarQA=0;
+  var shifts={},units={},labelers={};
+  var SH_ORD=['Morning','Night','Over Night','Over Shift'];
+  var ROOM_ORD=['NC Room 102','NC Room 106','NC Room 108','4th Floor','2nd Floor'];
+
+  filtered.forEach(function(r){
+    var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+    var sh=nShift(r[F.shift]||'Unknown'),un=(r[F.unit]||'Unknown').trim();
+    var lb=titleCase(r[F.labeler]||'Unknown');
+    var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+    var isFP=pass==='FP',isQA=pass==='QA';
+    if(isL){if(isFP)laneFP++;if(isQA)laneQA++;}
+    if(isLi){if(isFP)lidarFP++;if(isQA)lidarQA++;}
+    function bump(o){o.total++;if(isFP)o.fp++;if(isQA)o.qa++;}
+    function ensure(map,key){if(!map[key])map[key]={lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0},total:0};}
+    ensure(shifts,sh);ensure(units,un);
+    shifts[sh].total++;if(isL)bump(shifts[sh].lane);if(isLi)bump(shifts[sh].lidar);
+    units[un].total++; if(isL)bump(units[un].lane); if(isLi)bump(units[un].lidar);
+    if(!labelers[lb])labelers[lb]={total:0,lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0},shifts:{}};
+    if(!labelers[lb].shifts[sh])labelers[lb].shifts[sh]={total:0,lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0}};
+    labelers[lb].total++;labelers[lb].shifts[sh].total++;
+    if(isL){bump(labelers[lb].lane);bump(labelers[lb].shifts[sh].lane);}
+    if(isLi){bump(labelers[lb].lidar);bump(labelers[lb].shifts[sh].lidar);}
+  });
+
+  var sortedSH=SH_ORD.filter(function(s){return !!shifts[s];});
+  var sortedRM=ROOM_ORD.filter(function(u){return !!units[u];});
+  Object.keys(units).forEach(function(u){if(sortedRM.indexOf(u)===-1)sortedRM.push(u);});
+
+  html+='<div class="cards" id="cardsRow">';
+  html+=mkCard('Total Tasks', tot,            'blue',  '','All records',       'total');
+  html+=mkCard('Lane FP',     laneFP,         'green', '','First Pass',        'lane_fp');
+  html+=mkCard('Lane QA',     laneQA,         'orange','','Quality Assurance', 'lane_qa');
+  html+=mkCard('Lidar FP',    lidarFP,        'teal',  '','First Pass',        'lidar_fp');
+  html+=mkCard('Lidar QA',    lidarQA,        'purple','','Quality Assurance', 'lidar_qa');
+  html+=mkCard('Lane Total',  laneFP+laneQA,  'blue',  '','Lane Line',         'lane_total');
+  html+=mkCard('Lidar Total', lidarFP+lidarQA,'red',   '','Lidar',             'lidar_total');
+  html+='</div><div id="drillSection"></div>';
+
+  if(activeSFilter||activeRFilter){
+    html+='<div class="filter-pills">';
+    html+='<span style="font-size:12px;color:var(--gray);font-weight:700">Active filter:</span>';
+    if(activeSFilter)html+='<span class="filter-pill">'+activeSFilter+' <button class="pill-x" data-clear="sft">&#10005;</button></span>';
+    if(activeRFilter)html+='<span class="filter-pill">'+activeRFilter+' <button class="pill-x" data-clear="unt">&#10005;</button></span>';
+    html+='<span style="font-size:12px;color:var(--gray)">'+filtered.length+' records</span>';
+    html+='</div>';
+  }
+
+  html+='<div class="grid2">';
+
+  // Shift table
+  html+='<div><div class="sec-hdr">By Shift</div><div class="tbl-card"><table>';
+  html+='<thead><tr><th class="left">Shift</th><th>Lane FP</th><th>Lane QA</th><th>Lidar FP</th><th>Lidar QA</th><th>Total</th></tr></thead><tbody>';
+  var shT={lfp:0,lqa:0,lifp:0,liqa:0,t:0};
+  sortedSH.forEach(function(s){
+    var d=shifts[s],ia=activeSFilter===s;
+    html+='<tr class="clickable'+(ia?' row-active':'')+'" data-ftype="sft" data-fval="'+s+'">';
+    html+='<td class="left"><span class="badge '+shiftBadge(s)+'">'+s+'</span></td>';
+    html+='<td>'+d.lane.fp+'</td><td>'+d.lane.qa+'</td><td>'+d.lidar.fp+'</td><td>'+d.lidar.qa+'</td><td class="bold">'+d.total+'</td></tr>';
+    shT.lfp+=d.lane.fp;shT.lqa+=d.lane.qa;shT.lifp+=d.lidar.fp;shT.liqa+=d.lidar.qa;shT.t+=d.total;
+  });
+  html+='<tr class="total-row"><td class="left bold">TOTAL</td><td>'+shT.lfp+'</td><td>'+shT.lqa+'</td><td>'+shT.lifp+'</td><td>'+shT.liqa+'</td><td class="bold">'+shT.t+'</td></tr>';
+  html+='</tbody></table></div></div>';
+
+  // Unit table
+  html+='<div><div class="sec-hdr">By Unit</div><div class="tbl-card"><table>';
+  html+='<thead><tr><th class="left">Unit</th><th>Lane FP</th><th>Lane QA</th><th>Lidar FP</th><th>Lidar QA</th><th>Total</th></tr></thead><tbody>';
+  var unT={lfp:0,lqa:0,lifp:0,liqa:0,t:0};
+  sortedRM.forEach(function(u){
+    var d=units[u],ia=activeRFilter===u;
+    html+='<tr class="clickable'+(ia?' row-active':'')+'" data-ftype="unt" data-fval="'+u+'">';
+    html+='<td class="left bold">'+u+'</td>';
+    html+='<td>'+d.lane.fp+'</td><td>'+d.lane.qa+'</td><td>'+d.lidar.fp+'</td><td>'+d.lidar.qa+'</td><td class="bold">'+d.total+'</td></tr>';
+    unT.lfp+=d.lane.fp;unT.lqa+=d.lane.qa;unT.lifp+=d.lidar.fp;unT.liqa+=d.lidar.qa;unT.t+=d.total;
+  });
+  html+='<tr class="total-row"><td class="left bold">TOTAL</td><td>'+unT.lfp+'</td><td>'+unT.lqa+'</td><td>'+unT.lifp+'</td><td>'+unT.liqa+'</td><td class="bold">'+unT.t+'</td></tr>';
+  html+='</tbody></table></div></div></div>';
+
+  // Weekly Target
+  html+='<div class="sec-hdr" style="margin-top:8px">Weekly Target</div>';
+  html+='<div id="homeTargetOuter"><div id="homeTargetArea"><div class="loading"><div class="spin"></div> Loading...</div></div></div>';
+
+  shtml('statsArea',html);
+
+  setTimeout(function(){ initWeekTarget(cachedStats); }, 0);
+
+  var sortColors={total:'var(--blue)',lfp:'#1e8e3e',lqa:'#e37400',lifp:'#007b83',liqa:'#7b1fa2'};
+  var sortBg    ={total:'var(--blue-bg)',lfp:'#e8f5e9',lqa:'#fff3cd',lifp:'#e0f7fa',liqa:'#f3e5f5'};
+  var sortLabels={total:'Total',lfp:'Lane FP',lqa:'Lane QA',lifp:'Lidar FP',liqa:'Lidar QA'};
+
+  renderLabList = function(sortKey){
+    currentLabSortKey=sortKey;
+    var pillsEl=gid('statsArea').querySelector('#labSortPills');
+    if(pillsEl){
+      pillsEl.querySelectorAll('.lab-sort-pill').forEach(function(p){
+        var pk=p.getAttribute('data-sortkey');
+        SORT_PILLS.forEach(function(sp){p.classList.remove(sp.activeClass);});
+        if(pk===sortKey){
+          var sp=SORT_PILLS.filter(function(x){return x.key===sortKey;})[0];
+          if(sp)p.classList.add(sp.activeClass);
+        }
+      });
+    }
+
+    var activeTab=gid('statsArea').querySelector('.lab-tab-content[style*="block"]');
+    if(!activeTab) activeTab=gid('statsArea').querySelector('.lab-tab-content');
+    if(!activeTab) return;
+    var wrap=activeTab.querySelector('.lab-list-wrap');
+    if(!wrap) return;
+    var allLabs=tryParse(decodeURIComponent(activeTab.getAttribute('data-labs')||'[]'))||[];
+    if(!allLabs.length){wrap.innerHTML='<div class="empty" style="padding:24px">No data</div>';return;}
+
+    var sorted=allLabs.slice().sort(function(a,b){return (b[sortKey]||0)-(a[sortKey]||0);}).slice(0,10);
+    var maxV=sorted.length?Math.max(sorted[0][sortKey]||0,1):1;
+
+    function cell(val,key){
+      var isSort=key===sortKey;
+      return '<span style="font-size:12px;font-weight:'+(isSort?'800':'700')+';'
+        +'color:'+(sortColors[key]||'var(--dark)')+';'
+        +'background:'+(isSort?sortBg[key]:'transparent')+';'
+        +'border-radius:6px;padding:2px 4px;'
+        +(isSort?'outline:1.5px solid '+(sortColors[key]||'var(--blue)')+';':'')
+        +'">'+val+'</span>';
+    }
+
+    var allSubCols=['lfp','lqa','lifp','liqa'];
+    var subCols=allSubCols.filter(function(k){
+      return sorted.some(function(lb){return (lb[k]||0)>0;});
+    });
+    if(subCols.indexOf(sortKey)===-1&&sortKey!=='total') subCols.push(sortKey);
+
+    var subHdrs={lfp:'L-FP',lqa:'L-QA',lifp:'Li-FP',liqa:'Li-QA'};
+    var subClrs={lfp:'#1e8e3e',lqa:'#e37400',lifp:'#007b83',liqa:'#7b1fa2'};
+    var colW=subCols.length===1?'80px':subCols.length===2?'repeat(2,60px)':subCols.length===3?'repeat(3,52px)':'repeat(4,46px)';
+    var gridCols='26px 1fr '+colW+' 70px';
+
+    var h='';
+    h+='<div style="display:grid;grid-template-columns:'+gridCols+';gap:10px;align-items:center;'
+      +'padding:8px 14px 6px;font-size:10px;font-weight:700;color:var(--gray);'
+      +'text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">'
+      +'<span>#</span><span>Labeler</span>';
+    subCols.forEach(function(k){
+      h+='<span style="text-align:center;color:'+subClrs[k]+'">'+subHdrs[k]+'</span>';
+    });
+    h+='<span style="text-align:right;color:'+(sortColors[sortKey]||'var(--blue)')+'">'+sortLabels[sortKey]+'</span>';
+    h+='</div>';
+
+    sorted.forEach(function(lb,i){
+      var sortVal=lb[sortKey]||0;
+      var pct=Math.round(sortVal/maxV*100);
+      var laneW=lb.total>0?Math.round(lb.laneTotal/lb.total*pct):0;
+      var lidarW=pct-laneW;
+      h+='<div style="display:grid;grid-template-columns:'+gridCols+';gap:10px;align-items:center;'
+        +'padding:9px 14px;border-bottom:1px solid #f5f5f5">'
+        +'<div class="labeler-rank '+(rankColors[i]||'')+'">'+(i+1)+'</div>'
+        +'<div>'
+        +'<div style="font-weight:700;font-size:13px;margin-bottom:5px">'+lb.name+'</div>'
+        +'<div style="height:5px;border-radius:3px;background:var(--blue-lt);overflow:hidden;display:flex">'
+        +'<div style="width:'+laneW+'%;background:var(--green);transition:width .4s"></div>'
+        +'<div style="width:'+lidarW+'%;background:var(--teal);transition:width .4s"></div>'
+        +'</div></div>';
+      subCols.forEach(function(k){h+=cell(lb[k],k);});
+      h+='<div style="font-size:20px;font-weight:800;color:'+(sortColors[sortKey]||'var(--blue)')+';text-align:right">'+sortVal+'</div>'
+        +'</div>';
+    });
+    wrap.innerHTML=h;
+  };
+
+  setTimeout(function(){
+    renderLabList(currentLabSortKey);
+    var pillsEl=gid('statsArea').querySelector('#labSortPills');
+    if(pillsEl){
+      pillsEl.addEventListener('click',function(e){
+        var pill=e.target.closest('.lab-sort-pill');
+        if(!pill) return;
+        var key=pill.getAttribute('data-sortkey');
+        if(key) renderLabList(key);
+      });
+    }
+    gid('statsArea').querySelectorAll('.lab-tab').forEach(function(t){
+      t.addEventListener('click',function(){
+        setTimeout(function(){renderLabList(currentLabSortKey);},0);
+      });
+    });
+  },0);
+
+  if(activeDrillCard){
+    gid('statsArea').querySelectorAll('.card').forEach(function(c){
+      if(c.getAttribute('data-dtype')===activeDrillCard)c.classList.add('card-active');
+    });
+    renderDrill(buildShifts(applyFilters(cachedStats)));
+  }
+}
+
+function initStatsListener(){
+  gid('statsArea').addEventListener('click',function(e){
+    var labTab=e.target.closest('.lab-tab');
+    if(labTab){
+      var sh=labTab.getAttribute('data-labtab');
+      gid('statsArea').querySelectorAll('.lab-tab').forEach(function(t){
+        var a=t.getAttribute('data-labtab')===sh;
+        t.style.borderBottomColor=a?'var(--blue)':'transparent';t.style.color=a?'var(--blue)':'var(--gray)';
+      });
+      gid('statsArea').querySelectorAll('.lab-tab-content').forEach(function(c){
+        c.style.display=c.getAttribute('data-labtabcontent')===sh?'block':'none';
+      });
+      setTimeout(function(){renderLabList(currentLabSortKey);},0);
+      return;
+    }
+    var pill=e.target.closest('button.pill-x');
+    if(pill){
+      var t=pill.getAttribute('data-clear');
+      if(t==='sft')activeSFilter=null;else activeRFilter=null;
+      activeDrillCard=null;activeDrillShift=null;renderStats(cachedStats,cachedUser);return;
+    }
+    var row=e.target.closest('tr.clickable');
+    if(row){
+      var ftype=row.getAttribute('data-ftype'),fval=row.getAttribute('data-fval');
+      if(ftype==='sft')activeSFilter=activeSFilter===fval?null:fval;
+      else             activeRFilter=activeRFilter===fval?null:fval;
+      activeDrillCard=null;activeDrillShift=null;renderStats(cachedStats,cachedUser);return;
+    }
+    var closeBtn=e.target.closest('.drill-close');
+    if(closeBtn){
+      activeDrillCard=null;activeDrillShift=null;
+      var ds=gid('statsArea').querySelector('#drillSection');if(ds)ds.innerHTML='';
+      gid('statsArea').querySelectorAll('.card').forEach(function(c){c.classList.remove('card-active');});return;
+    }
+    var shBtn=e.target.closest('.drill-shift-btn');
+    if(shBtn){
+      activeDrillShift=activeDrillShift===shBtn.getAttribute('data-shift')?null:shBtn.getAttribute('data-shift');
+      renderDrill(buildShifts(applyFilters(cachedStats)));return;
+    }
+    var card=e.target.closest('.card[data-dtype]');
+    if(card){
+      var dtype=card.getAttribute('data-dtype');
+      if(activeDrillCard===dtype){
+        activeDrillCard=null;activeDrillShift=null;
+        var ds2=gid('statsArea').querySelector('#drillSection');if(ds2)ds2.innerHTML='';
+        gid('statsArea').querySelectorAll('.card').forEach(function(c){c.classList.remove('card-active');});
+      } else {
+        activeDrillCard=dtype;activeDrillShift=null;
+        gid('statsArea').querySelectorAll('.card').forEach(function(c){c.classList.remove('card-active');});
+        card.classList.add('card-active');renderDrill(buildShifts(applyFilters(cachedStats)));
+      }
+    }
+  });
+}
+
+function buildShifts(data){
+  var shifts={};
+  data.forEach(function(r){
+    var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+    var sh=nShift(r[F.shift]||'Unknown'),un=(r[F.unit]||'Unknown').trim();
+    var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+    var isFP=pass==='FP',isQA=pass==='QA';
+    function ensure(m,k){if(!m[k])m[k]={lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0},total:0,units:{}};}
+    function ensureU(m,k){if(!m[k])m[k]={lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0},total:0};}
+    function bump(o){o.total++;if(isFP)o.fp++;if(isQA)o.qa++;}
+    ensure(shifts,sh);shifts[sh].total++;
+    if(isL)bump(shifts[sh].lane);if(isLi)bump(shifts[sh].lidar);
+    ensureU(shifts[sh].units,un);shifts[sh].units[un].total++;
+    if(isL)bump(shifts[sh].units[un].lane);if(isLi)bump(shifts[sh].units[un].lidar);
+  });
+  return shifts;
+}
+function getDrillVal(d,dtype){
+  if(dtype==='total')       return d.total;
+  if(dtype==='lane_fp')     return d.lane.fp;
+  if(dtype==='lane_qa')     return d.lane.qa;
+  if(dtype==='lidar_fp')    return d.lidar.fp;
+  if(dtype==='lidar_qa')    return d.lidar.qa;
+  if(dtype==='lane_total')  return d.lane.fp+d.lane.qa;
+  if(dtype==='lidar_total') return d.lidar.fp+d.lidar.qa;
+  return 0;
+}
+function renderDrill(shifts){
+  var MAIN=['Morning','Night','Over Night'],ROOM_ORD=['NC Room 102','NC Room 106','NC Room 108','4th Floor','2nd Floor'];
+  var dtype=activeDrillCard;
+  var LABELS={total:'Total Tasks',lane_fp:'Lane FP',lane_qa:'Lane QA',lidar_fp:'Lidar FP',lidar_qa:'Lidar QA',lane_total:'Lane Total',lidar_total:'Lidar Total'};
+  var html='<div class="card-drill"><div class="card-drill-hdr"><span>'+(LABELS[dtype]||dtype)+' — Breakdown by Shift</span><button class="drill-close">&#10005;</button></div>';
+  var avail=MAIN.filter(function(s){return !!shifts[s];});
+  html+='<div class="drill-shifts">';
+  avail.forEach(function(sh){
+    var ia=activeDrillShift===sh,val=getDrillVal(shifts[sh],dtype);
+    html+='<button class="drill-shift-btn'+(ia?' active':'')+'" data-shift="'+sh+'"><span class="badge '+shiftBadge(sh)+'" style="margin-right:6px">'+sh+'</span><strong>'+val+'</strong></button>';
+  });
+  html+='</div>';
+  if(activeDrillShift&&shifts[activeDrillShift]){
+    var sd=shifts[activeDrillShift];
+    var su=ROOM_ORD.filter(function(u){return !!sd.units[u];});
+    Object.keys(sd.units).forEach(function(u){if(su.indexOf(u)===-1)su.push(u);});
+    html+='<div class="drill-units"><div style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Units — '+activeDrillShift+'</div>';
+    su.forEach(function(un){
+      var ud=sd.units[un],val=getDrillVal(ud,dtype);if(!val)return;
+      var st='';
+      if(dtype==='total')st='<span class="drill-stat ds-lfp">Lane FP: '+ud.lane.fp+'</span><span class="drill-stat ds-lqa">Lane QA: '+ud.lane.qa+'</span><span class="drill-stat ds-lifp">Lidar FP: '+ud.lidar.fp+'</span><span class="drill-stat ds-liqa">Lidar QA: '+ud.lidar.qa+'</span><span class="drill-stat ds-tot">Total: '+val+'</span>';
+      else if(dtype==='lane_fp')    st='<span class="drill-stat ds-lfp">Lane FP: '+val+'</span>';
+      else if(dtype==='lane_qa')    st='<span class="drill-stat ds-lqa">Lane QA: '+val+'</span>';
+      else if(dtype==='lidar_fp')   st='<span class="drill-stat ds-lifp">Lidar FP: '+val+'</span>';
+      else if(dtype==='lidar_qa')   st='<span class="drill-stat ds-liqa">Lidar QA: '+val+'</span>';
+      else if(dtype==='lane_total') st='<span class="drill-stat ds-lfp">Lane FP: '+ud.lane.fp+'</span><span class="drill-stat ds-lqa">Lane QA: '+ud.lane.qa+'</span><span class="drill-stat ds-tot">Total: '+val+'</span>';
+      else if(dtype==='lidar_total')st='<span class="drill-stat ds-lifp">Lidar FP: '+ud.lidar.fp+'</span><span class="drill-stat ds-liqa">Lidar QA: '+ud.lidar.qa+'</span><span class="drill-stat ds-tot">Total: '+val+'</span>';
+      html+='<div class="drill-unit-row"><div class="drill-unit-name">'+un+'</div><div class="drill-unit-stats">'+st+'</div></div>';
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  var ds=gid('statsArea').querySelector('#drillSection');if(ds)ds.innerHTML=html;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DATA PAGE — uses global date filter
+// ════════════════════════════════════════════════════════════════════
+function loadData(){
+  var from=getGlobalFrom(), to=getGlobalTo();
+  shtml('dataArea','<div class="loading"><div class="spin"></div> Loading data...</div>');
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.err){shtml('dataArea','<div class="empty">'+r.err+'</div>');return;}
+      r.data.sort(function(a,b){return new Date(b[F.date]||0)-new Date(a[F.date]||0);});
+      dataAll=r.data;dataPage=1;renderDataFiltered();
+    })
+    .withFailureHandler(function(e){shtml('dataArea','<div class="empty">'+e.message+'</div>');})
+    .getStats(TOKEN,from,to);
+}
+
+function toggleDataShift(s){
+  if(s==='all'){activeDataShifts.clear();activeDataShifts.add('all');}
+  else{
+    activeDataShifts.delete('all');
+    if(activeDataShifts.has(s)){activeDataShifts.delete(s);if(activeDataShifts.size===0)activeDataShifts.add('all');}
+    else activeDataShifts.add(s);
+  }
+  dataPage=1;renderDataFiltered();
+}
+function toggleDataUnit(u){
+  if(u==='all'){activeDataUnits.clear();activeDataUnits.add('all');}
+  else{
+    activeDataUnits.delete('all');
+    if(activeDataUnits.has(u)){activeDataUnits.delete(u);if(activeDataUnits.size===0)activeDataUnits.add('all');}
+    else activeDataUnits.add(u);
+  }
+  dataPage=1;renderDataFiltered();
+}
+function renderDataFiltered(){
+  var unitBar=gid('unitBtns');
+  if(unitBar&&dataAll.length){
+    var ROOM_ORD=['NC Room 102','NC Room 106','NC Room 108','4th Floor','2nd Floor'];
+    var unitsInData=[];
+    dataAll.forEach(function(r){var u=(r[F.unit]||'').trim();if(u&&unitsInData.indexOf(u)===-1)unitsInData.push(u);});
+    unitsInData.sort(function(a,b){var ai=ROOM_ORD.indexOf(a),bi=ROOM_ORD.indexOf(b);if(ai===-1&&bi===-1)return a.localeCompare(b);if(ai===-1)return 1;if(bi===-1)return-1;return ai-bi;});
+    var existing=unitBar.querySelectorAll('.data-unit-btn[data-dunit]:not([data-dunit="all"])');
+    if(existing.length!==unitsInData.length){
+      existing.forEach(function(b){b.remove();});
+      unitsInData.forEach(function(u){
+        var b=document.createElement('button');
+        b.className='mod-btn data-unit-btn';b.setAttribute('data-dunit',u);b.textContent=u;
+        unitBar.appendChild(b);
+        b.addEventListener('click',function(){toggleDataUnit(u);});
+      });
+    }
+    unitBar.querySelectorAll('.data-unit-btn').forEach(function(b){
+      var u=b.getAttribute('data-dunit');
+      var act=activeDataUnits.has(u)||(u==='all'&&activeDataUnits.has('all'));
+      b.style.background=act?'var(--blue)':'white';
+      b.style.color=act?'white':'var(--gray)';
+      b.style.borderColor=act?'var(--blue)':'var(--border)';
+    });
+  }
+  var shiftBar=gid('shiftBtns');
+  if(shiftBar){
+    shiftBar.querySelectorAll('.data-shift-btn').forEach(function(b){
+      var s=b.getAttribute('data-dshift');
+      var act=activeDataShifts.has(s)||(s==='all'&&activeDataShifts.has('all'));
+      b.style.background=act?'var(--blue)':'white';
+      b.style.color=act?'white':'var(--gray)';
+      b.style.borderColor=act?'var(--blue)':'var(--border)';
+    });
+  }
+
+  var filtered=getFilteredData();
+  var lfp=0,lqa=0,lifp=0,liqa=0;
+  filtered.forEach(function(r){
+    var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+    var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+    if(isL&&pass==='FP')lfp++;if(isL&&pass==='QA')lqa++;
+    if(isLi&&pass==='FP')lifp++;if(isLi&&pass==='QA')liqa++;
+  });
+
+  var s=(dataPage-1)*PAGE_SZ,e2=Math.min(s+PAGE_SZ,filtered.length);
+  var pg=filtered.slice(s,e2),tp=Math.ceil(filtered.length/PAGE_SZ)||1;
+
+  var html='';
+  html+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding:12px 16px;'
+    +'background:white;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)">';
+  html+='<span style="font-size:12px;font-weight:700;color:var(--gray);margin-right:4px">'+filtered.length+' records</span>';
+  html+='<span style="color:var(--border)">|</span>';
+  if(lfp>0) html+='<span style="font-size:13px;font-weight:800;color:#1e8e3e;background:#e8f5e9;padding:3px 10px;border-radius:8px">Lane FP: '+lfp+'</span>';
+  if(lqa>0) html+='<span style="font-size:13px;font-weight:800;color:#e37400;background:#fff3cd;padding:3px 10px;border-radius:8px">Lane QA: '+lqa+'</span>';
+  if(lifp>0)html+='<span style="font-size:13px;font-weight:800;color:#007b83;background:#e0f7fa;padding:3px 10px;border-radius:8px">Lidar FP: '+lifp+'</span>';
+  if(liqa>0)html+='<span style="font-size:13px;font-weight:800;color:#7b1fa2;background:#f3e5f5;padding:3px 10px;border-radius:8px">Lidar QA: '+liqa+'</span>';
+  if(lfp+lqa+lifp+liqa>0)html+='<span style="font-size:13px;font-weight:800;color:var(--blue);background:var(--blue-bg);padding:3px 10px;border-radius:8px">Total: '+(lfp+lqa+lifp+liqa)+'</span>';
+  html+='</div>';
+
+  html+='<div class="tbl-card"><table><thead><tr><th>#</th><th class="left">Labeler</th><th>Shift</th><th>Unit</th><th>Modality</th><th>Pass</th><th>Queue</th><th>Objects</th><th>Date</th><th>Time</th></tr></thead><tbody>';
+  if(!pg.length){
+    html+='<tr><td colspan="10" class="empty">No records</td></tr>';
+  } else {
+    pg.forEach(function(r,i){
+      var sh=nShift(r[F.shift]||''),ca=r[F.date]||'';
+      var timeStr=ca.length>10?toAMPM(ca.substring(11,16)):'-';
+      var realIdx=s+i;
+      var hasLink=(r[F.link]||'').toString().trim().indexOf('http')===0;
+      html+='<tr class="data-row'+(hasLink?' has-link':'')+'" data-ridx="'+realIdx+'">'
+        +'<td style="color:var(--gray)">'+(s+i+1)+'</td>'
+        +'<td class="left bold">'+titleCase(r[F.labeler]||'-')+'</td>'
+        +'<td><span class="badge '+shiftBadge(sh)+'">'+sh+'</span></td>'
+        +'<td>'+(r[F.unit]||'-')+'</td>'
+        +'<td>'+(r[F.modality]||'-')+'</td>'
+        +'<td><span class="badge '+(r[F.pass]==='FP'?'b-fp':'b-qa')+'">'+(r[F.pass]||'-')+'</span></td>'
+        +'<td style="font-size:12px">'+(r[F.queue]||'-')+'</td>'
+        +'<td>'+(r[F.objects]||'-')+'</td>'
+        +'<td style="font-size:12px">'+(ca?ca.substring(0,10):'-')+'</td>'
+        +'<td style="font-size:12px;color:var(--blue);font-weight:700">'
+          +timeStr
+          +(hasLink?' <span style="font-size:10px;opacity:.6;color:var(--green)">↗</span>':'')
+        +'</td>'
+        +'</tr>';
+    });
+  }
+  html+='</tbody></table>';
+  html+='<div class="pagination"><button class="pg-btn" id="pgPrev" '+(dataPage<=1?'disabled':'')+'>Prev</button>'
+    +'<span class="pg-info">Page '+dataPage+' / '+tp+' &nbsp;·&nbsp; '+filtered.length+' records</span>'
+    +'<button class="pg-btn" id="pgNext" '+(dataPage>=tp?'disabled':'')+'>Next</button></div></div>';
+
+  shtml('dataArea',html);
+  if(gid('pgPrev'))gid('pgPrev').addEventListener('click',function(){dataPage--;renderDataFiltered();});
+  if(gid('pgNext'))gid('pgNext').addEventListener('click',function(){dataPage++;renderDataFiltered();});
+
+  gid('dataArea').addEventListener('click',function(e){
+    var row=e.target.closest('tr.data-row');
+    if(!row)return;
+    var idx=parseInt(row.getAttribute('data-ridx'));
+    var rec=getFilteredData()[idx];
+    if(rec)openDetail(rec);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DETAIL MODAL
+// ════════════════════════════════════════════════════════════════════
+function openDetail(r){
+  var ca=r[F.date]||'';
+  var timeStr=ca.length>10?toAMPM(ca.substring(11,16)):'-';
+  var ubFormatted=fmtUbkey(r[F.ubkey]||'');
+  var link=r[F.link]||'';
+  var qcName=titleCase(r[F.qc]||'');
+  var stage=r[F.stage]||'';
+  var sh=nShift(r[F.shift]||'');
+
+  gid('detailTitle').textContent='Task Details — '+titleCase(r[F.labeler]||'');
+  var html='<div class="detail-grid">';
+  html+='<div class="detail-item"><div class="detail-lbl">Labeler</div><div class="detail-val">'+titleCase(r[F.labeler]||'-')+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Modality</div><div class="detail-val">'+(r[F.modality]||'-')+'</div></div>';
+  html+='<div class="detail-item full"><div class="detail-lbl">UBKey</div><div class="detail-val"><span class="ubkey-chip">'+(ubFormatted||'-')+'</span></div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">QTC Name</div><div class="detail-val">'+(qcName||'-')+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Pass</div><div class="detail-val"><span class="badge '+(r[F.pass]==='FP'?'b-fp':'b-qa')+'">'+(r[F.pass]||'-')+'</span></div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Shift</div><div class="detail-val"><span class="badge '+shiftBadge(sh)+'">'+sh+'</span></div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Unit</div><div class="detail-val">'+(r[F.unit]||'-')+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Queue</div><div class="detail-val" style="font-size:12px">'+(r[F.queue]||'-')+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Objects</div><div class="detail-val">'+(r[F.objects]||'-')+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Date</div><div class="detail-val">'+(ca?ca.substring(0,10):'-')+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Time</div><div class="detail-val" style="color:var(--blue)">'+timeStr+'</div></div>';
+  html+='<div class="detail-item"><div class="detail-lbl">Stage</div><div class="detail-val">'
+    +(stage?'<span style="background:var(--blue-bg);color:var(--blue);padding:3px 12px;border-radius:8px;font-size:13px;font-weight:700">'+stage+'</span>':'<span style="color:var(--gray);font-size:13px">-</span>')
+    +'</div></div>';
+  var linkVal=(link||'').toString().trim();
+  var hasLink=linkVal&&linkVal!=='-'&&linkVal.indexOf('http')===0;
+  html+='<div class="detail-item"><div class="detail-lbl">Task Link</div><div class="detail-val" style="margin-top:6px">'
+    +(hasLink?'<a href="'+linkVal+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:var(--blue);color:white;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700">Open Task</a>':'<span style="color:var(--gray);font-size:13px">-</span>')
+    +'</div></div>';
+  html+='</div>';
+  shtml('detailBody',html);
+  gid('detailBd').classList.add('show');
+}
+function closeDetail(){gid('detailBd').classList.remove('show');}
+
+// ════════════════════════════════════════════════════════════════════
+// USERS PAGE
+// ════════════════════════════════════════════════════════════════════
+function loadUsers(){
+  shtml('usersArea','<div class="loading"><div class="spin"></div> Loading users...</div>');
+  google.script.run
+    .withSuccessHandler(function(r){if(r.err){shtml('usersArea','<div class="empty">'+r.err+'</div>');return;}renderUsers(r.data);})
+    .getUsers(TOKEN);
+}
+function renderUsers(users){
+  var html='<div class="tbl-card"><table><thead><tr><th>#</th><th class="left">Name</th><th class="left">Email</th><th>Password</th><th>Role</th><th>Shift</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+  users.forEach(function(u,i){
+    var shiftDisp=u.shift?('<span class="badge '+shiftBadge(u.shift)+'">'+u.shift+'</span>'):'<span style="color:var(--gray);font-size:11px">All</span>';
+    var pwdDisp=u.password?'<span style="font-family:monospace;font-size:12px;background:var(--gray-lt);padding:2px 8px;border-radius:5px;color:var(--dark)">'+u.password+'</span>':'<span style="color:var(--gray);font-size:11px">—</span>';
+    html+='<tr>'
+      +'<td style="color:var(--gray)">'+(i+1)+'</td>'
+      +'<td class="left bold">'+titleCase(u.name)+'</td>'
+      +'<td class="left" style="font-size:12px;color:var(--gray)">'+u.email+'</td>'
+      +'<td>'+pwdDisp+'</td>'
+      +'<td><span class="badge b-'+u.role+'">'+u.role.toUpperCase()+'</span></td>'
+      +'<td>'+shiftDisp+'</td>'
+      +'<td><span class="badge '+(u.active?'b-active':'b-inactive')+'">'+(u.active?'Active':'Inactive')+'</span></td>'
+      +'<td>'
+      +'<button class="icon-btn ib-edit" data-uid="'+u.id+'" data-udata="'+encodeURIComponent(JSON.stringify(u))+'">Edit</button>'
+      +(u.id!==SESSION.id?'<button class="icon-btn ib-del" data-delid="'+u.id+'" data-delname="'+u.name+'">Del</button>':'')
+      +'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  shtml('usersArea',html);
+  gid('usersArea').addEventListener('click',function(e){
+    var eb=e.target.closest('[data-uid]'),db=e.target.closest('[data-delid]');
+    if(eb){var ud=tryParse(decodeURIComponent(eb.getAttribute('data-udata')));openModal(ud);}
+    if(db){
+      var did=parseInt(db.getAttribute('data-delid')),dn=db.getAttribute('data-delname');
+      if(confirm('Delete user "'+dn+'"?')){
+        google.script.run
+          .withSuccessHandler(function(r){if(r.err){toast(r.err,'err');return;}toast('User deleted','ok');loadUsers();})
+          .deleteUser(TOKEN,did);
+      }
+    }
+  });
+}
+function openModal(u){
+  gid('modalTitle').textContent=u?'Edit User':'Add User';
+  gid('mId').value    =u?u.id      :'';
+  gid('mName').value  =u?u.name    :'';
+  gid('mEmail').value =u?u.email   :'';
+  gid('mPwd').value   =u?u.password:'';
+  gid('mRole').value  =u?u.role    :'qtc';
+  gid('mShift').value =u?(u.shift||''):'';
+  gid('mActive').value=u?String(u.active):'true';
+  gid('emailRow').style.opacity=u?'.5':'1';
+  gid('mEmail').disabled=!!u;
+  gid('activeRow').style.display=u?'block':'none';
+  gid('modalErr').style.display='none';
+  gid('modalBd').classList.add('show');
+}
+function closeModal(){gid('modalBd').classList.remove('show');}
+function saveUser(){
+  var id=gid('mId').value,name=gid('mName').value.trim();
+  var email=gid('mEmail').value.trim(),pwd=gid('mPwd').value.trim();
+  var role=gid('mRole').value,active=gid('mActive').value==='true';
+  var shift=gid('mShift').value;
+  if(!name){showModalErr('Name is required');return;}
+  if(!id&&!email){showModalErr('Email is required');return;}
+  if(!pwd){showModalErr('Password is required');return;}
+  var payload={name:name,role:role,active:active,password:pwd,shift:shift};
+  if(id)payload.id=parseInt(id);else payload.email=email;
+  google.script.run
+    .withSuccessHandler(function(r){if(r.err){showModalErr(r.err);return;}closeModal();toast('User saved!','ok');loadUsers();})
+    .upsertUser(TOKEN,payload);
+}
+function showModalErr(m){var el=gid('modalErr');el.textContent=m;el.style.display='block';}
+
+// ════════════════════════════════════════════════════════════════════
+// TOP LABELERS — uses global date filter
+// ════════════════════════════════════════════════════════════════════
+function loadLabelers(){
+  var from=getGlobalFrom(), to=getGlobalTo();
+  shtml('labelersArea','<div class="loading"><div class="spin"></div> Loading...</div>');
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.err){shtml('labelersArea','<div class="empty">'+r.err+'</div>');return;}
+      renderLabelersPage(r.data);
+    })
+    .withFailureHandler(function(e){shtml('labelersArea','<div class="empty">'+e.message+'</div>');})
+    .getStats(TOKEN,from,to);
+}
+function renderLabelersPage(data){
+  var MAIN_SH=['Morning','Night','Over Night'];
+  var ROOM_ORD=['NC Room 102','NC Room 106','NC Room 108','4th Floor','2nd Floor'];
+  var rankColors=['gold','silver','bronze'];
+  var sortColors={total:'var(--blue)',lfp:'#1e8e3e',lqa:'#e37400',lifp:'#007b83',liqa:'#7b1fa2'};
+  var sortBg    ={total:'var(--blue-bg)',lfp:'#e8f5e9',lqa:'#fff3cd',lifp:'#e0f7fa',liqa:'#f3e5f5'};
+  var sortLabels={total:'Total',lfp:'Lane FP',lqa:'Lane QA',lifp:'Lidar FP',liqa:'Lidar QA'};
+
+  var unitsSet=[];
+  data.forEach(function(r){var u=(r[F.unit]||'').trim();if(u&&unitsSet.indexOf(u)===-1)unitsSet.push(u);});
+  unitsSet.sort(function(a,b){var ai=ROOM_ORD.indexOf(a),bi=ROOM_ORD.indexOf(b);if(ai===-1&&bi===-1)return a.localeCompare(b);if(ai===-1)return 1;if(bi===-1)return-1;return ai-bi;});
+
+  var activeLabUnits=new Set(['all']);
+  var labSortKey='total';
+
+  function getFilteredRows(){
+    var rows=data;
+    if(userSeeOwnOnly()) rows=rows.filter(function(r){return nShift(r[F.shift]||'')===SESSION.shift;});
+    if(!activeLabUnits.has('all')) rows=rows.filter(function(r){return activeLabUnits.has((r[F.unit]||'').trim());});
+    return rows;
+  }
+
+  function buildLabelers(rows){
+    var labelers={};
+    rows.forEach(function(r){
+      var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+      var sh=nShift(r[F.shift]||'Unknown'),lb=titleCase(r[F.labeler]||'Unknown');
+      var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+      var isFP=pass==='FP',isQA=pass==='QA';
+      function bump(o){o.total++;if(isFP)o.fp++;if(isQA)o.qa++;}
+      if(!labelers[lb])labelers[lb]={total:0,lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0},shifts:{}};
+      if(!labelers[lb].shifts[sh])labelers[lb].shifts[sh]={total:0,lane:{fp:0,qa:0,total:0},lidar:{fp:0,qa:0,total:0}};
+      labelers[lb].total++;labelers[lb].shifts[sh].total++;
+      if(isL){bump(labelers[lb].lane);bump(labelers[lb].shifts[sh].lane);}
+      if(isLi){bump(labelers[lb].lidar);bump(labelers[lb].shifts[sh].lidar);}
+    });
+    return labelers;
+  }
+
+  var SORT_PILLS_L=[
+    {key:'total',label:'Total',ac:'active-total'},
+    {key:'lfp',  label:'Lane FP',ac:'active-lfp'},
+    {key:'lqa',  label:'Lane QA',ac:'active-lqa'},
+    {key:'lifp', label:'Lidar FP',ac:'active-lifp'},
+    {key:'liqa', label:'Lidar QA',ac:'active-liqa'},
+  ];
+
+  function rebuildContent(){
+    var labelers=buildLabelers(getFilteredRows());
+    var labShifts=MAIN_SH.filter(function(s){return Object.keys(labelers).some(function(k){return labelers[k].shifts[s];});});
+    var wrap=document.querySelector('#labPageCard .lab-content-area');
+    if(!wrap)return;
+    var activeTabSh=wrap.getAttribute('data-active-sh')||labShifts[0]||'';
+    var h='';
+    labShifts.forEach(function(sh,si){
+      var isF=activeTabSh?sh===activeTabSh:si===0;
+      var shLabs=Object.keys(labelers)
+        .filter(function(k){return labelers[k].shifts[sh]&&labelers[k].shifts[sh].total>0;})
+        .map(function(k){
+          var sd=labelers[k].shifts[sh];
+          return {name:k,total:sd.total,lfp:sd.lane.fp,lqa:sd.lane.qa,lifp:sd.lidar.fp,liqa:sd.lidar.qa,laneTotal:sd.lane.fp+sd.lane.qa,lidarTotal:sd.lidar.fp+sd.lidar.qa};
+        });
+      h+='<div class="lab-tab-content" data-labtabcontent="'+sh+'" data-labs="'+encodeURIComponent(JSON.stringify(shLabs))+'" style="display:'+(isF?'block':'none')+'"><div class="lab-list-wrap"></div></div>';
+    });
+    wrap.innerHTML=h;
+    document.querySelectorAll('#labPageCard .lab-tab').forEach(function(t){
+      var sh=t.getAttribute('data-labtab');
+      var a=labShifts.indexOf(sh)!==-1;
+      t.style.display=a?'':'none';
+      var isF=activeTabSh?sh===activeTabSh:sh===labShifts[0];
+      t.style.borderBottomColor=isF?'var(--blue)':'transparent';
+      t.style.color=isF?'var(--blue)':'var(--gray)';
+    });
+    setTimeout(function(){renderLabPage(labSortKey);},0);
+  }
+
+  var initLabelers=buildLabelers(getFilteredRows());
+  var labShifts=MAIN_SH.filter(function(s){return Object.keys(initLabelers).some(function(k){return initLabelers[k].shifts[s];});});
+  if(!labShifts.length){shtml('labelersArea','<div class="empty">No labeler data found.</div>');return;}
+
+  var html='<div class="tbl-card" id="labPageCard">';
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--blue-lt);padding:0 12px 0 0;flex-wrap:wrap;gap:8px">';
+  html+='<div style="display:flex;gap:0">';
+  labShifts.forEach(function(sh,si){
+    var isF=si===0;
+    html+='<div class="lab-tab'+(isF?' lab-tab-active':'')+'" data-labtab="'+sh+'" style="padding:10px 20px;cursor:pointer;font-size:13px;font-weight:700;border-bottom:'+(isF?'2px solid var(--blue)':'2px solid transparent')+';color:'+(isF?'var(--blue)':'var(--gray)')+';margin-bottom:-2px;transition:all .15s"><span class="badge '+shiftBadge(sh)+'" style="margin-right:6px;font-size:10px">'+sh+'</span></div>';
+  });
+  html+='</div>';
+  html+='<div class="lab-sort-pills" id="labPageSortPills">';
+  SORT_PILLS_L.forEach(function(p){
+    html+='<button class="lab-sort-pill'+(p.key==='total'?' '+p.ac:'')+'" data-sortkey="'+p.key+'">'+p.label+'</button>';
+  });
+  html+='</div></div>';
+
+  if(unitsSet.length>1){
+    html+='<div id="labUnitBar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#f8f9ff;border-bottom:1px solid var(--border)">';
+    html+='<span style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px">Unit</span>';
+    html+='<button class="mod-btn lab-unit-btn" data-labunit="all" style="background:var(--blue);color:white;border-color:var(--blue)">All</button>';
+    unitsSet.forEach(function(u){
+      html+='<button class="mod-btn lab-unit-btn" data-labunit="'+u+'">'+u+'</button>';
+    });
+    html+='</div>';
+  }
+
+  html+='<div class="lab-content-area" data-active-sh="'+labShifts[0]+'">';
+  labShifts.forEach(function(sh,si){
+    var isF=si===0;
+    var shLabs=Object.keys(initLabelers)
+      .filter(function(k){return initLabelers[k].shifts[sh]&&initLabelers[k].shifts[sh].total>0;})
+      .map(function(k){
+        var sd=initLabelers[k].shifts[sh];
+        return {name:k,total:sd.total,lfp:sd.lane.fp,lqa:sd.lane.qa,lifp:sd.lidar.fp,liqa:sd.lidar.qa,laneTotal:sd.lane.fp+sd.lane.qa,lidarTotal:sd.lidar.fp+sd.lidar.qa};
+      });
+    html+='<div class="lab-tab-content" data-labtabcontent="'+sh+'" data-labs="'+encodeURIComponent(JSON.stringify(shLabs))+'" style="display:'+(isF?'block':'none')+'"><div class="lab-list-wrap"></div></div>';
+  });
+  html+='</div></div>';
+  shtml('labelersArea',html);
+
+  function updateLabUnitBtns(){
+    document.querySelectorAll('.lab-unit-btn').forEach(function(b){
+      var u=b.getAttribute('data-labunit');
+      var act=activeLabUnits.has(u)||(u==='all'&&activeLabUnits.has('all'));
+      b.style.background=act?'var(--blue)':'white';
+      b.style.color=act?'white':'var(--gray)';
+      b.style.borderColor=act?'var(--blue)':'var(--border)';
+    });
+  }
+
+  function renderLabPage(sortKey){
+    labSortKey=sortKey;
+    var pillsEl=document.querySelector('#labPageSortPills');
+    if(pillsEl){
+      pillsEl.querySelectorAll('.lab-sort-pill').forEach(function(p){
+        SORT_PILLS_L.forEach(function(sp){p.classList.remove(sp.ac);});
+        if(p.getAttribute('data-sortkey')===sortKey){
+          var sp=SORT_PILLS_L.filter(function(x){return x.key===sortKey;})[0];
+          if(sp)p.classList.add(sp.ac);
+        }
+      });
+    }
+    var activeTab=document.querySelector('#labPageCard .lab-tab-content[style*="block"]')||document.querySelector('#labPageCard .lab-tab-content');
+    if(!activeTab)return;
+    var wrap=activeTab.querySelector('.lab-list-wrap');
+    if(!wrap)return;
+    var allLabs=tryParse(decodeURIComponent(activeTab.getAttribute('data-labs')||'[]'))||[];
+    if(!allLabs.length){wrap.innerHTML='<div class="empty" style="padding:24px">No data</div>';return;}
+
+    var sorted=allLabs.slice().sort(function(a,b){return (b[sortKey]||0)-(a[sortKey]||0);});
+    var maxV=sorted.length?Math.max(sorted[0][sortKey]||0,1):1;
+
+    var allSubCols=['lfp','lqa','lifp','liqa'];
+    var subCols=allSubCols.filter(function(k){return sorted.some(function(lb){return (lb[k]||0)>0;});});
+    if(subCols.indexOf(sortKey)===-1&&sortKey!=='total')subCols.push(sortKey);
+    var subHdrs={lfp:'L-FP',lqa:'L-QA',lifp:'Li-FP',liqa:'Li-QA'};
+    var subClrs={lfp:'#1e8e3e',lqa:'#e37400',lifp:'#007b83',liqa:'#7b1fa2'};
+    var colW=subCols.length===1?'80px':subCols.length===2?'repeat(2,60px)':subCols.length===3?'repeat(3,52px)':'repeat(4,46px)';
+    var gridCols='26px 1fr '+colW+' 70px';
+
+    function cell(val,key){
+      var isSort=key===sortKey;
+      return '<span style="font-size:12px;font-weight:'+(isSort?'800':'700')+';color:'+(sortColors[key]||'var(--dark)')+';background:'+(isSort?sortBg[key]:'transparent')+';border-radius:6px;padding:2px 4px;'+(isSort?'outline:1.5px solid '+(sortColors[key]||'var(--blue)')+';':'')+' ">'+val+'</span>';
+    }
+
+    var h='<div style="display:grid;grid-template-columns:'+gridCols+';gap:10px;align-items:center;padding:8px 14px 6px;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)"><span>#</span><span>Labeler</span>';
+    subCols.forEach(function(k){h+='<span style="text-align:center;color:'+subClrs[k]+'">'+subHdrs[k]+'</span>';});
+    h+='<span style="text-align:right;color:'+(sortColors[sortKey]||'var(--blue)')+'">'+sortLabels[sortKey]+'</span></div>';
+
+    sorted.forEach(function(lb,i){
+      var sortVal=lb[sortKey]||0;
+      var pct=Math.round(sortVal/maxV*100);
+      var laneW=lb.total>0?Math.round(lb.laneTotal/lb.total*pct):0;
+      var lidarW=pct-laneW;
+      var rankCls=i<3?rankColors[i]:'';
+      h+='<div style="display:grid;grid-template-columns:'+gridCols+';gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #f5f5f5">'
+        +'<div class="labeler-rank '+rankCls+'">'+(i+1)+'</div>'
+        +'<div><div style="font-weight:700;font-size:13px;margin-bottom:5px">'+lb.name+'</div>'
+        +'<div style="height:5px;border-radius:3px;background:var(--blue-lt);overflow:hidden;display:flex">'
+        +'<div style="width:'+laneW+'%;background:var(--green);transition:width .4s"></div>'
+        +'<div style="width:'+lidarW+'%;background:var(--teal);transition:width .4s"></div>'
+        +'</div></div>';
+      subCols.forEach(function(k){h+=cell(lb[k],k);});
+      h+='<div style="font-size:20px;font-weight:800;color:'+(sortColors[sortKey]||'var(--blue)')+';text-align:right">'+sortVal+'</div></div>';
+    });
+    wrap.innerHTML=h;
+  }
+
+  setTimeout(function(){
+    renderLabPage('total');
+    var pillsEl=document.querySelector('#labPageSortPills');
+    if(pillsEl) pillsEl.addEventListener('click',function(e){
+      var p=e.target.closest('.lab-sort-pill');if(!p)return;
+      var k=p.getAttribute('data-sortkey');if(k)renderLabPage(k);
+    });
+    document.querySelectorAll('#labPageCard .lab-tab').forEach(function(t){
+      t.addEventListener('click',function(){
+        var sh=t.getAttribute('data-labtab');
+        var ca=document.querySelector('#labPageCard .lab-content-area');
+        if(ca)ca.setAttribute('data-active-sh',sh);
+        document.querySelectorAll('#labPageCard .lab-tab').forEach(function(x){
+          var a=x.getAttribute('data-labtab')===sh;
+          x.style.borderBottomColor=a?'var(--blue)':'transparent';x.style.color=a?'var(--blue)':'var(--gray)';
+        });
+        document.querySelectorAll('#labPageCard .lab-tab-content').forEach(function(c){
+          c.style.display=c.getAttribute('data-labtabcontent')===sh?'block':'none';
+        });
+        setTimeout(function(){renderLabPage(labSortKey);},0);
+      });
+    });
+    document.querySelectorAll('.lab-unit-btn').forEach(function(b){
+      b.addEventListener('click',function(){
+        var u=b.getAttribute('data-labunit');
+        if(u==='all'){activeLabUnits.clear();activeLabUnits.add('all');}
+        else{
+          activeLabUnits.delete('all');
+          if(activeLabUnits.has(u)){activeLabUnits.delete(u);if(activeLabUnits.size===0)activeLabUnits.add('all');}
+          else activeLabUnits.add(u);
+        }
+        updateLabUnitBtns();
+        rebuildContent();
+      });
+    });
+  },0);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// TOP QTC — uses global date filter
+// ════════════════════════════════════════════════════════════════════
+function loadQtc(){
+  var from=getGlobalFrom(), to=getGlobalTo();
+  shtml('qtcArea','<div class="loading"><div class="spin"></div> Loading...</div>');
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.err){shtml('qtcArea','<div class="empty">'+r.err+'</div>');return;}
+      renderQtcPage(r.data);
+    })
+    .withFailureHandler(function(e){shtml('qtcArea','<div class="empty">'+e.message+'</div>');})
+    .getStats(TOKEN,from,to);
+}
+
+function parseQtcShift(name){
+  var m=name.match(/\(([^)]+)\)\s*$/);
+  if(!m) return 'Unknown';
+  var code=m[1].trim().toUpperCase();
+  if(code==='M')  return 'Morning';
+  if(code==='N')  return 'Night';
+  if(code==='ON') return 'Over Night';
+  return code;
+}
+function cleanQtcName(name){
+  return titleCase(name.replace(/\s*\([^)]*\)\s*$/, '').trim());
+}
+
+function renderQtcPage(data){
+  if(!data||!data.length){shtml('qtcArea','<div class="empty">No QTC data found.</div>');return;}
+
+  var ROOM_ORD=['NC Room 102','NC Room 106','NC Room 108','4th Floor','2nd Floor'];
+  var unitsSet=[];
+  data.forEach(function(r){
+    var u=(r[F.unit]||'').trim();
+    if(u&&unitsSet.indexOf(u)===-1)unitsSet.push(u);
+  });
+  unitsSet.sort(function(a,b){
+    var ai=ROOM_ORD.indexOf(a),bi=ROOM_ORD.indexOf(b);
+    if(ai===-1&&bi===-1)return a.localeCompare(b);
+    if(ai===-1)return 1;if(bi===-1)return -1;return ai-bi;
+  });
+
+  var qtcs={};
+  data.forEach(function(r){
+    var raw=(r[F.qc]||'').trim();
+    if(!raw||raw==='-') return;
+    var rowShift=nShift(r[F.shift]||'');
+    if(rowShift==='Over Shift') return;
+    var sh=parseQtcShift(raw);
+    var name=cleanQtcName(raw);
+    var un=(r[F.unit]||'Unknown').trim();
+    var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+    var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+    var isFP=pass==='FP',isQA=pass==='QA';
+    var key=raw+'||'+un;
+    if(!qtcs[key])qtcs[key]={name:name,shift:sh,unit:un,total:0,lfp:0,lqa:0,lifp:0,liqa:0,laneTotal:0,lidarTotal:0};
+    qtcs[key].total++;
+    if(isL&&isFP){qtcs[key].lfp++;qtcs[key].laneTotal++;}
+    if(isL&&isQA){qtcs[key].lqa++;qtcs[key].laneTotal++;}
+    if(isLi&&isFP){qtcs[key].lifp++;qtcs[key].lidarTotal++;}
+    if(isLi&&isQA){qtcs[key].liqa++;qtcs[key].lidarTotal++;}
+  });
+
+  var allQtcs=Object.values(qtcs);
+  if(!allQtcs.length){shtml('qtcArea','<div class="empty">No QTC records found.</div>');return;}
+
+  var SH_ORD=['Morning','Night','Over Night'];
+  var rankColors=['gold','silver','bronze'];
+  var sortColors={total:'var(--blue)',lfp:'#1e8e3e',lqa:'#e37400',lifp:'#007b83',liqa:'#7b1fa2'};
+  var sortBg={total:'var(--blue-bg)',lfp:'#e8f5e9',lqa:'#fff3cd',lifp:'#e0f7fa',liqa:'#f3e5f5'};
+  var sortLabels={total:'Total',lfp:'Lane FP',lqa:'Lane QA',lifp:'Lidar FP',liqa:'Lidar QA'};
+  var SORT_PILLS_Q=[
+    {key:'total',label:'Total',ac:'active-total'},
+    {key:'lfp',  label:'Lane FP',ac:'active-lfp'},
+    {key:'lqa',  label:'Lane QA',ac:'active-lqa'},
+    {key:'lifp', label:'Lidar FP',ac:'active-lifp'},
+    {key:'liqa', label:'Lidar QA',ac:'active-liqa'},
+  ];
+
+  var availShifts=SH_ORD.filter(function(s){return allQtcs.some(function(q){return q.shift===s;});});
+  var activeShift='all';
+  var qtcSortKey='total';
+  var activeUnits=new Set(['all']);
+
+  function getList(){
+    var base=allQtcs;
+    if(activeShift!=='all') base=base.filter(function(q){return q.shift===activeShift;});
+    if(!activeUnits.has('all')) base=base.filter(function(q){return activeUnits.has(q.unit);});
+    return base.slice().sort(function(a,b){return (b[qtcSortKey]||0)-(a[qtcSortKey]||0);});
+  }
+
+  function renderQtcList(){
+    var list=getList();
+    var wrap=gid('qtcListWrap');
+    if(!wrap) return;
+    if(!list.length){wrap.innerHTML='<div class="empty" style="padding:32px">No data.</div>';return;}
+    var maxV=list[0][qtcSortKey]||1;
+
+    var allSubCols=['lfp','lqa','lifp','liqa'];
+    var subCols=allSubCols.filter(function(k){return list.some(function(q){return (q[k]||0)>0;});});
+    if(subCols.indexOf(qtcSortKey)===-1&&qtcSortKey!=='total')subCols.push(qtcSortKey);
+    var subHdrs={lfp:'L-FP',lqa:'L-QA',lifp:'Li-FP',liqa:'Li-QA'};
+    var subClrs={lfp:'#1e8e3e',lqa:'#e37400',lifp:'#007b83',liqa:'#7b1fa2'};
+    var colW=subCols.length===1?'80px':subCols.length===2?'repeat(2,62px)':subCols.length===3?'repeat(3,56px)':'repeat(4,50px)';
+    var gridCols='26px 1fr '+colW+' 70px';
+
+    function cell(val,key){
+      var isSort=key===qtcSortKey;
+      return '<span style="font-size:12px;font-weight:'+(isSort?'800':'700')+';color:'+(sortColors[key]||'var(--dark)')+';background:'+(isSort?sortBg[key]:'transparent')+';border-radius:6px;padding:2px 4px;'+(isSort?'outline:1.5px solid '+(sortColors[key]||'var(--blue)')+';':'')+' ">'+val+'</span>';
+    }
+
+    var h='<div style="display:grid;grid-template-columns:'+gridCols+';gap:10px;align-items:center;padding:8px 14px 6px;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)"><span>#</span><span>QTC Name</span>';
+    subCols.forEach(function(k){h+='<span style="text-align:center;color:'+subClrs[k]+'">'+subHdrs[k]+'</span>';});
+    h+='<span style="text-align:right;color:'+(sortColors[qtcSortKey]||'var(--blue)')+'">'+sortLabels[qtcSortKey]+'</span></div>';
+
+    list.forEach(function(q,i){
+      var sortVal=q[qtcSortKey]||0;
+      var pct=Math.round(sortVal/maxV*100);
+      var laneW=q.total>0?Math.round(q.laneTotal/q.total*pct):0;
+      var lidarW=pct-laneW;
+      h+='<div style="display:grid;grid-template-columns:'+gridCols+';gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #f5f5f5">'
+        +'<div class="labeler-rank '+(rankColors[i]||'')+'">'+(i+1)+'</div>'
+        +'<div>'
+        +'<div style="font-weight:700;font-size:13px;margin-bottom:5px">'+q.name
+        +(activeShift==='all'?'<span class="badge '+shiftBadge(q.shift)+'" style="margin-left:8px;font-size:10px;vertical-align:middle">'+q.shift+'</span>':'')
+        +'</div>'
+        +'<div style="height:5px;border-radius:3px;background:var(--blue-lt);overflow:hidden;display:flex">'
+        +'<div style="width:'+laneW+'%;background:var(--green);transition:width .4s"></div>'
+        +'<div style="width:'+lidarW+'%;background:var(--teal);transition:width .4s"></div>'
+        +'</div></div>';
+      subCols.forEach(function(k){h+=cell(q[k],k);});
+      h+='<div style="font-size:20px;font-weight:800;color:'+(sortColors[qtcSortKey]||'var(--blue)')+';text-align:right">'+sortVal+'</div></div>';
+    });
+    wrap.innerHTML=h;
+  }
+
+  var html='<div class="tbl-card" id="qtcCard">';
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--blue-lt);padding:0 12px 0 0;flex-wrap:wrap;gap:8px">';
+  html+='<div style="display:flex;gap:0">';
+  html+='<div class="qtc-tab active" data-qtcsh="all" style="padding:10px 20px;cursor:pointer;font-size:13px;font-weight:700;border-bottom:2px solid var(--blue);color:var(--blue);margin-bottom:-2px;transition:all .15s">All</div>';
+  availShifts.forEach(function(sh){
+    html+='<div class="qtc-tab" data-qtcsh="'+sh+'" style="padding:10px 20px;cursor:pointer;font-size:13px;font-weight:700;border-bottom:2px solid transparent;color:var(--gray);margin-bottom:-2px;transition:all .15s"><span class="badge '+shiftBadge(sh)+'" style="margin-right:6px;font-size:10px">'+sh+'</span></div>';
+  });
+  html+='</div>';
+  html+='<div class="lab-sort-pills" id="qtcSortPills" style="padding:8px 0">';
+  SORT_PILLS_Q.forEach(function(p){
+    var isActive=p.key===qtcSortKey;
+    html+='<button class="lab-sort-pill'+(isActive?' active-total':'')+'" data-qsortkey="'+p.key+'">'+p.label+'</button>';
+  });
+  html+='</div></div>';
+  if(unitsSet.length>1){
+    html+='<div id="qtcUnitBar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#f8f9ff;border-bottom:1px solid var(--border)">';
+    html+='<span style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px">Unit</span>';
+    html+='<button class="mod-btn qtc-unit-btn" data-unit="all" style="background:var(--blue);color:white;border-color:var(--blue)">All</button>';
+    unitsSet.forEach(function(u){
+      html+='<button class="mod-btn qtc-unit-btn" data-unit="'+u+'">'+u+'</button>';
+    });
+    html+='</div>';
+  }
+  html+='<div id="qtcListWrap"></div></div>';
+  shtml('qtcArea',html);
+
+  function updateUnitBtns(){
+    document.querySelectorAll('.qtc-unit-btn').forEach(function(b){
+      var u=b.getAttribute('data-unit');
+      var act=activeUnits.has(u)||(u==='all'&&activeUnits.has('all'));
+      b.style.background=act?'var(--blue)':'white';
+      b.style.color=act?'white':'var(--gray)';
+      b.style.borderColor=act?'var(--blue)':'var(--border)';
+    });
+  }
+
+  setTimeout(function(){
+    renderQtcList();
+    document.querySelectorAll('.qtc-unit-btn').forEach(function(b){
+      b.addEventListener('click',function(){
+        var u=b.getAttribute('data-unit');
+        if(u==='all'){activeUnits.clear();activeUnits.add('all');}
+        else{
+          activeUnits.delete('all');
+          if(activeUnits.has(u)){activeUnits.delete(u);if(activeUnits.size===0)activeUnits.add('all');}
+          else activeUnits.add(u);
+        }
+        updateUnitBtns();renderQtcList();
+      });
+    });
+    document.querySelectorAll('#qtcCard .qtc-tab').forEach(function(t){
+      t.addEventListener('click',function(){
+        activeShift=t.getAttribute('data-qtcsh');
+        document.querySelectorAll('#qtcCard .qtc-tab').forEach(function(x){
+          var a=x.getAttribute('data-qtcsh')===activeShift;
+          x.style.borderBottomColor=a?'var(--blue)':'transparent';
+          x.style.color=a?'var(--blue)':'var(--gray)';
+        });
+        renderQtcList();
+      });
+    });
+    var pillsEl=gid('qtcSortPills');
+    if(pillsEl){
+      pillsEl.addEventListener('click',function(e){
+        var p=e.target.closest('.lab-sort-pill');if(!p)return;
+        var key=p.getAttribute('data-qsortkey');if(!key)return;
+        qtcSortKey=key;
+        pillsEl.querySelectorAll('.lab-sort-pill').forEach(function(x){
+          SORT_PILLS_Q.forEach(function(sp){x.classList.remove(sp.ac);});
+          if(x.getAttribute('data-qsortkey')===key){
+            var sp=SORT_PILLS_Q.filter(function(s){return s.key===key;})[0];
+            if(sp)x.classList.add(sp.ac);
+          }
+        });
+        renderQtcList();
+      });
+    }
+  },0);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// WEEKLY TARGET
+// ════════════════════════════════════════════════════════════════════
+var TARGETS={lane_fp:4000,lane_qa:4000,lidar_fp:1500,lidar_qa:1800};
+var ROLES_SET_TARGET=['admin','sm','svv'];
+var weekTargetState={weeks:[],selectedIdx:0,allData:[]};
+
+function getWeekStart(date){
+  var d=new Date(date);
+  var day=d.getDay();
+  var diff=day===0?-6:1-day;
+  d.setDate(d.getDate()+diff);
+  d.setHours(8,0,0,0);
+  return d;
+}
+
+function buildWeekList(data){
+  if(!data||!data.length) return [];
+  var dates=data.map(function(r){return new Date(r[F.date]||0);}).filter(function(d){return !isNaN(d);});
+  if(!dates.length) return [];
+  var minD=new Date(Math.min.apply(null,dates));
+  var maxD=new Date(Math.max.apply(null,dates));
+  var weeks=[];
+  var cur=getWeekStart(minD);
+  var limit=new Date(maxD);limit.setDate(limit.getDate()+7);
+  while(cur<=limit){
+    var next=new Date(cur);next.setDate(next.getDate()+7);
+    weeks.push({start:new Date(cur),end:new Date(next)});
+    cur=new Date(next);
+  }
+  return weeks;
+}
+
+function weekLabel(w,idx){
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var s=w.start,e=new Date(w.end);e.setMinutes(e.getMinutes()-1);
+  var label='Week '+(idx+1)+' — '+months[s.getMonth()]+' '+s.getDate();
+  if(s.getMonth()!==e.getMonth()) label+=' → '+months[e.getMonth()]+' '+e.getDate();
+  else label+=' – '+e.getDate();
+  label+=', '+s.getFullYear();
+  return label;
+}
+
+function initWeekTarget(allData){
+  weekTargetState.allData=allData||[];
+  weekTargetState.weeks=buildWeekList(allData);
+  if(!weekTargetState.weeks.length){
+    var el=gid('homeTargetArea');
+    if(el)el.innerHTML='<div class="empty" style="padding:20px">No data available.</div>';
+    return;
+  }
+  var now=new Date();
+  var idx=weekTargetState.weeks.length-1;
+  for(var i=weekTargetState.weeks.length-1;i>=0;i--){
+    if(weekTargetState.weeks[i].start<=now){idx=i;break;}
+  }
+  weekTargetState.selectedIdx=idx;
+  renderWeekSelector();
+  renderWeekTarget();
+}
+
+function renderWeekSelector(){
+  var outer=gid('homeTargetOuter');
+  if(!outer) return;
+  var weeks=weekTargetState.weeks;
+  var idx=weekTargetState.selectedIdx;
+  var bar=outer.querySelector('#weekSelectorBar');
+  if(!bar){
+    bar=document.createElement('div');
+    bar.id='weekSelectorBar';
+    bar.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;';
+    outer.insertBefore(bar,outer.firstChild);
+  }
+  var opts='';
+  weeks.forEach(function(w,i){
+    opts+='<option value="'+i+'"'+(i===idx?' selected':'')+'>'+weekLabel(w,i)+'</option>';
+  });
+  bar.innerHTML=''
+    +'<label style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px">Select Week</label>'
+    +'<select id="weekSel" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;font-weight:700;color:var(--dark);background:#fff;outline:none;cursor:pointer;min-width:260px">'
+    +opts+'</select>'
+    +'<button id="weekPrev" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:7px;background:white;font-size:13px;font-weight:700;cursor:pointer;color:var(--blue)"'+(idx===0?' disabled':'')+'>&#8249; Prev</button>'
+    +'<button id="weekNext" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:7px;background:white;font-size:13px;font-weight:700;cursor:pointer;color:var(--blue)"'+(idx>=weeks.length-1?' disabled':'')+'>Next &#8250;</button>';
+  gid('weekSel').addEventListener('change',function(){weekTargetState.selectedIdx=parseInt(this.value);renderWeekSelector();renderWeekTarget();});
+  gid('weekPrev').addEventListener('click',function(){if(weekTargetState.selectedIdx>0){weekTargetState.selectedIdx--;renderWeekSelector();renderWeekTarget();}});
+  gid('weekNext').addEventListener('click',function(){if(weekTargetState.selectedIdx<weekTargetState.weeks.length-1){weekTargetState.selectedIdx++;renderWeekSelector();renderWeekTarget();}});
+}
+
+function renderWeekTarget(){
+  var el=gid('homeTargetArea');
+  if(!el) return;
+  var weeks=weekTargetState.weeks;
+  var idx=weekTargetState.selectedIdx;
+  if(!weeks.length){el.innerHTML='<div class="empty" style="padding:20px">No weeks available.</div>';return;}
+  var w=weeks[idx];
+  var data=weekTargetState.allData.filter(function(r){
+    var d=new Date(r[F.date]||0);
+    return d>=w.start&&d<w.end;
+  });
+  var laneFP=0,laneQA=0,lidarFP=0,lidarQA=0;
+  data.forEach(function(r){
+    var mod=(r[F.modality]||'').toLowerCase(),pass=(r[F.pass]||'').toUpperCase();
+    var isL=mod.indexOf('lane')!==-1,isLi=mod.indexOf('lidar')!==-1;
+    if(isL&&pass==='FP')laneFP++;if(isL&&pass==='QA')laneQA++;
+    if(isLi&&pass==='FP')lidarFP++;if(isLi&&pass==='QA')lidarQA++;
+  });
+  var canEdit=SESSION&&hasRole(SESSION.role,ROLES_SET_TARGET);
+  var metrics=[
+    {key:'lane_fp', label:'Lane FP',  cur:laneFP,  color:'var(--green)',  bg:'#e8f5e9'},
+    {key:'lane_qa', label:'Lane QA',  cur:laneQA,  color:'var(--orange)', bg:'#fff3cd'},
+    {key:'lidar_fp',label:'Lidar FP', cur:lidarFP, color:'var(--teal)',   bg:'#e0f7fa'},
+    {key:'lidar_qa',label:'Lidar QA', cur:lidarQA, color:'var(--purple)', bg:'#f3e5f5'},
+  ];
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var endDisp=new Date(w.end);endDisp.setMinutes(endDisp.getMinutes()-1);
+  var html='<div style="font-size:12px;color:var(--gray);margin-bottom:12px;font-weight:600">'
+    +months[w.start.getMonth()]+' '+w.start.getDate()+', '+w.start.getFullYear()+' 8:00 AM'
+    +' &nbsp;→&nbsp; '
+    +months[endDisp.getMonth()]+' '+endDisp.getDate()+', '+endDisp.getFullYear()+' 8:00 AM'
+    +' &nbsp;·&nbsp; <strong style="color:var(--blue)">'+data.length+' tasks</strong></div>';
+  html+='<div class="target-cards">';
+  metrics.forEach(function(m){
+    var tgt=TARGETS[m.key]||0;
+    var pct=tgt>0?Math.min(Math.round(m.cur/tgt*100),100):0;
+    var over=tgt>0&&m.cur>=tgt;
+    html+='<div class="target-card">';
+    html+='<div class="target-card-stripe" style="background:'+m.color+'"></div>';
+    html+='<div class="target-card-lbl">'+m.label+'</div>';
+    html+='<div class="target-card-nums"><span class="target-card-cur" style="color:'+m.color+'">'+m.cur+'</span>';
+    if(tgt>0)html+='<span class="target-card-sep">/</span><span class="target-card-tgt">'+tgt+'</span>';
+    html+='</div>';
+    if(tgt>0){
+      html+='<div class="target-progress"><div class="target-bar" style="width:'+pct+'%;background:'+m.color+'"></div></div>';
+      html+='<div class="target-pct" style="color:'+(over?'var(--green)':m.color)+'">'+pct+'%'+(over?' ✓':'')+'</div>';
+    }else{
+      html+='<div style="font-size:12px;color:var(--gray);font-style:italic;margin-top:4px">No target set</div>';
+    }
+    if(canEdit){
+      html+='<div class="target-edit-row"><label>Target</label>'
+        +'<input class="target-edit-inp" type="number" min="0" data-htkey="'+m.key+'" value="'+(tgt||'')+'" placeholder="0">'
+        +'<button class="target-save-btn" data-htkey="'+m.key+'">Save</button></div>';
+    }
+    html+='</div>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+  if(canEdit){
+    el.querySelectorAll('.target-save-btn').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var key=btn.getAttribute('data-htkey');
+        var inp=el.querySelector('.target-edit-inp[data-htkey="'+key+'"]');
+        TARGETS[key]=parseInt(inp.value)||0;
+        toast('Target saved!','ok');
+        renderWeekTarget();
+      });
+    });
+  }
+}
+</script>
+</body>
+</html>
